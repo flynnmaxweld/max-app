@@ -886,38 +886,29 @@ export const SettingsModal: React.FC = () => {
                 <div>
                   <strong>App Updates (v1.0.0)</strong>
                   <p className="muted" style={{ fontSize: '0.82rem', margin: '2px 0 0' }}>
-                    Check for the latest web update or download the newest Android APK from GitHub.
+                    Updates are delivered automatically. Tap to check and reload now.
                   </p>
                 </div>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      if ('serviceWorker' in navigator) {
-                        void navigator.serviceWorker.getRegistration().then((reg) => {
-                          if (reg) {
-                            void reg.update().then(() => window.location.reload());
-                          } else {
-                            window.location.reload();
-                          }
-                        });
-                      } else {
-                        window.location.reload();
-                      }
-                    }}
-                  >
-                    Refresh Web / PWA
-                  </button>
-                  <a
-                    className="btn btn-primary btn-sm"
-                    href="https://github.com/flynnmaxweld/max-app/actions"
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    Download Latest APK
-                  </a>
-                </div>
+                <button
+                  type="button"
+                  className="btn btn-primary btn-sm"
+                  onClick={() => {
+                    pushToast('Checking for latest update…', 'default');
+                    if ('serviceWorker' in navigator) {
+                      void navigator.serviceWorker.getRegistration().then((reg) => {
+                        if (reg) {
+                          void reg.update().then(() => window.location.reload());
+                        } else {
+                          window.location.reload();
+                        }
+                      });
+                    } else {
+                      window.location.reload();
+                    }
+                  }}
+                >
+                  Check &amp; Update Now
+                </button>
               </div>
 
               <div className="card-subtle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>

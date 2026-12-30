@@ -398,6 +398,24 @@ p {
   box-shadow: var(--shadow-md);
 }
 
+@media (max-width: 640px) {
+  .vault-shell {
+    padding: 0;
+    align-items: stretch;
+  }
+  .vault-card {
+    max-width: none;
+    min-height: 100dvh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: calc(20px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  }
+}
+
 .vault-brand {
   display: flex;
   align-items: center;

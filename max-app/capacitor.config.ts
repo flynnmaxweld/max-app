@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appName: 'MAX',
   webDir: 'dist',
   server: {
+    url: 'https://max-app.flynnmaxweld.workers.dev',
     androidScheme: 'https',
   },
   plugins: {
