@@ -194,20 +194,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     searchIndex.rebuild(all);
   }, [repo, adapter, searchIndex]);
 
-  // Initial vault detection
+  // Initial vault detection — seamless auto-init / auto-unlock like a standard app
   useEffect(() => {
     let active = true;
+    const AUTO_KEY_STORAGE = 'max_device_auto_passphrase_v1';
+
+    const getOrCreateAutoPassphrase = (): string => {
+      let existing = localStorage.getItem(AUTO_KEY_STORAGE);
+      if (!existing) {
+        const bytes = new Uint8Array(24);
+        crypto.getRandomValues(bytes);
+        existing = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+        localStorage.setItem(AUTO_KEY_STORAGE, existing);
+      }
+      return existing;
+    };
+
     void (async () => {
       try {
         const exists = await repo.hasVault();
         if (!active) return;
         if (exists) {
+          const autoPass = localStorage.getItem(AUTO_KEY_STORAGE);
+          if (autoPass) {
+            try {
+              const meta = await repo.unlockWithPassphrase(autoPass);
+              if (!active) return;
+              setVaultMetadata(meta);
+              refreshFromRepo();
+              setVaultStatus('unlocked');
+              return;
+            } catch {
+              // User set a custom passphrase; fall back to lock screen
+            }
+          }
           const meta = await repo.getVaultMetadata();
           if (!active) return;
           setVaultMetadata(meta);
           setVaultStatus('locked');
         } else {
-          setVaultStatus('uninitialized');
+          // First launch: silently initialize encrypted vault so user goes straight to tutorials + Google sign-in
+          const autoPass = getOrCreateAutoPassphrase();
+          const { metadata } = await repo.createVault(autoPass, {
+            defaultCurrency: 'INR',
+          });
+          if (!active) return;
+          setVaultMetadata(metadata);
+          refreshFromRepo();
+          setVaultStatus('unlocked');
         }
       } catch {
         if (active) setVaultStatus('uninitialized');
@@ -216,7 +250,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return () => {
       active = false;
     };
-  }, [repo]);
+  }, [repo, refreshFromRepo]);
 
   // Apply theme whenever settings.theme or system preference changes
   useEffect(() => {

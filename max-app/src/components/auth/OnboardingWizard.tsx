@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import { Bell, CheckCircle2, Landmark, Layers, Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Bell, CheckCircle2, Cloud, Landmark, Layers, Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
 import type { EnabledModules } from '../../types/domain';
 
 export function OnboardingWizard() {
-  const { settings, updateSettings, testNotification, pushToast } = useApp();
+  const { settings, updateSettings, testNotification, connectGoogleDrive, pushToast } = useApp();
   const [step, setStep] = useState(0);
+  const [clientId, setClientId] = useState(settings.googleClientId ?? '');
+  const [connectingGoogle, setConnectingGoogle] = useState(false);
   const [modules, setModules] = useState<EnabledModules>(
     settings.enabledModules ?? { plan: true, money: true, library: true, habits: true, goals: true }
   );
@@ -21,9 +23,24 @@ export function OnboardingWizard() {
       enabledModules: modules,
       remindersEnabled,
       defaultReminderMinutes: leadMinutes,
+      googleClientId: clientId.trim(),
       onboardingCompleted: true,
     });
-    pushToast('MAX is tailored to your preferences.', 'success');
+    pushToast('MAX is ready.', 'success');
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (!clientId.trim()) {
+      pushToast('Enter your Google OAuth Client ID or continue without Google for now.', 'warning');
+      return;
+    }
+    setConnectingGoogle(true);
+    try {
+      await updateSettings({ googleClientId: clientId.trim() });
+      await connectGoogleDrive();
+    } finally {
+      setConnectingGoogle(false);
+    }
   };
 
   return (
@@ -35,7 +52,7 @@ export function OnboardingWizard() {
             <div>
               <h1 style={{ fontSize: '1.35rem', margin: 0 }}>Welcome to MAX</h1>
               <p style={{ margin: 0, fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-                Step {step + 1} of 5 · Tailor your workspace
+                Step {step + 1} of 6 · Tailor your workspace
               </p>
             </div>
           </div>
@@ -180,13 +197,51 @@ export function OnboardingWizard() {
           <div style={{ display: 'grid', gap: 14 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
               <CheckCircle2 size={20} color="var(--sage)" />
-              <h2 style={{ margin: 0, fontSize: '1.15rem' }}>You&apos;re ready to go</h2>
+              <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Quick Tour</h2>
             </div>
             <div style={{ display: 'grid', gap: 8, fontSize: '0.9rem', color: 'var(--text-secondary)' }}>
               <div><strong>Quick Add (`N`):</strong> Capture a task, expense, note, or event from anywhere.</div>
-              <div><strong>Command Palette (`Ctrl+K` / `Cmd+K`):</strong> Jump anywhere or lock your vault.</div>
+              <div><strong>Command Palette (`Ctrl+K` / `Cmd+K`):</strong> Jump anywhere in seconds.</div>
               <div><strong>Search (`/`):</strong> Find anything across all modules in under 300ms.</div>
             </div>
+          </div>
+        )}
+
+        {step === 5 && (
+          <div style={{ display: 'grid', gap: 14 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <Cloud size={20} color="var(--terracotta)" />
+              <h2 style={{ margin: 0, fontSize: '1.15rem' }}>Sign in with Google (Optional)</h2>
+            </div>
+            <p style={{ margin: 0, color: 'var(--text-secondary)', fontSize: '0.9rem', lineHeight: 1.55 }}>
+              Sign in with Google to back up and sync your encrypted data across your phone and web browser using your own Google Drive.
+            </p>
+            {settings.googleUserEmail ? (
+              <div className="callout-box">
+                Connected as <strong>{settings.googleUserEmail}</strong>
+              </div>
+            ) : (
+              <>
+                <label className="field">
+                  <span>Google OAuth Client ID (optional — can also add later in Settings)</span>
+                  <input
+                    type="text"
+                    className="input"
+                    placeholder="1234567890-abc...apps.googleusercontent.com"
+                    value={clientId}
+                    onChange={(e) => setClientId(e.target.value)}
+                  />
+                </label>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  disabled={connectingGoogle}
+                  onClick={() => void handleGoogleSignIn()}
+                >
+                  <Cloud size={16} /> {connectingGoogle ? 'Connecting…' : 'Sign in with Google'}
+                </button>
+              </>
+            )}
           </div>
         )}
 
@@ -199,13 +254,13 @@ export function OnboardingWizard() {
           >
             <ArrowLeft size={16} /> Back
           </button>
-          {step < 4 ? (
+          {step < 5 ? (
             <button type="button" className="btn-primary" onClick={() => setStep((s) => s + 1)}>
               Next <ArrowRight size={16} />
             </button>
           ) : (
             <button type="button" className="btn-primary" onClick={() => void finishOnboarding()}>
-              Enter MAX <CheckCircle2 size={16} />
+              {settings.googleUserEmail ? 'Open MAX' : 'Continue & Open MAX'} <CheckCircle2 size={16} />
             </button>
           )}
         </div>
