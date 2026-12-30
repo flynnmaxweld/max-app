@@ -41,7 +41,7 @@ jobs:
         uses: android-actions/setup-android@v3
 
       - name: Install npm dependencies
-        run: npm ci
+        run: npm install --prefer-offline --no-audit
 
       - name: Typecheck, test, and build web bundle
         run: |
