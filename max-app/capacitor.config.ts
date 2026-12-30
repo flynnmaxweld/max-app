@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'app.maxlife.private',
+  appId: 'app.maxlife.vault',
   appName: 'MAX',
   webDir: 'dist',
   server: {

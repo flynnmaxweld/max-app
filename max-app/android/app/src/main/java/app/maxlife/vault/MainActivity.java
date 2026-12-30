@@ -1,4 +1,4 @@
-package app.maxlife.private;
+package app.maxlife.vault;
 
 import com.getcapacitor.BridgeActivity;
 

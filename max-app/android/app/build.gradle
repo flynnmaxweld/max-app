@@ -1,10 +1,10 @@
 apply plugin: 'com.android.application'
 
 android {
-    namespace "app.maxlife.private"
+    namespace "app.maxlife.vault"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.maxlife.private"
+        applicationId "app.maxlife.vault"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

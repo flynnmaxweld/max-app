@@ -49,7 +49,7 @@ Use **one Google Cloud project** for both the web PWA and the Android app so bot
    - Copy the **Client ID** and paste it into **Settings -> Sync & Google Drive -> Google OAuth Client ID** inside MAX.
 5. **Create Android OAuth 2.0 Client ID** (for native Android token flow):
    - *Create Credentials -> OAuth client ID -> Android*.
-   - Package name: `app.maxlife.private` (matches `capacitor.config.ts`).
+   - Package name: `app.maxlife.vault` (matches `capacitor.config.ts`).
    - SHA-1 signing certificate fingerprint: extract from your debug or release keystore:
      ```bash
      keytool -list -v -keystore android/app/release.keystore -alias max-release
