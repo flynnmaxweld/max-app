@@ -78,13 +78,17 @@ jobs:
           echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/release.keystore
 
       - name: Build Signed Release APK & AAB
-        if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.build_release) || vars.ENABLE_RELEASE_BUILD == 'true') && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_release) || vars.ENABLE_RELEASE_BUILD == 'true' }}
         working-directory: max-app/android
         env:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          if [ ! -f release.keystore ]; then
+            echo "No release.keystore present; skipping release build."
+            exit 0
+          fi
           ./gradlew assembleRelease bundleRelease --no-daemon \
             -Pandroid.injected.signing.store.file=release.keystore \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
@@ -92,11 +96,11 @@ jobs:
             -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
 
       - name: Upload Signed Release Artifacts
-        if: ${{ ((github.event_name == 'workflow_dispatch' && inputs.build_release) || vars.ENABLE_RELEASE_BUILD == 'true') && secrets.ANDROID_KEYSTORE_BASE64 != '' }}
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.build_release) || vars.ENABLE_RELEASE_BUILD == 'true' }}
         uses: actions/upload-artifact@v4
         with:
           name: max-android-release
           path: |
             max-app/android/app/build/outputs/apk/release/*.apk
             max-app/android/app/build/outputs/bundle/release/*.aab
-          if-no-files-found: warn
+          if-no-files-found: ignore
