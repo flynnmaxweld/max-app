@@ -1,0 +1,378 @@
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  BookOpen,
+  CheckSquare,
+  Command,
+  FileBarChart2,
+  Lock,
+  Moon,
+  Plus,
+  RefreshCw,
+  Search,
+  Settings,
+  Sun,
+  User,
+  Wallet,
+  type LucideIcon,
+} from 'lucide-react';
+import { useApp } from '../../state/AppContext';
+import type { NavTab, ThemeMode } from '../../types/domain';
+
+interface AppShellProps {
+  children: React.ReactNode;
+}
+
+const NAV_ITEMS: Array<{
+  id: NavTab;
+  label: string;
+  icon: LucideIcon;
+}> = [
+  { id: 'today', label: 'Today', icon: Sun },
+  { id: 'plan', label: 'Plan', icon: CheckSquare },
+  { id: 'money', label: 'Money', icon: Wallet },
+  { id: 'library', label: 'Library', icon: BookOpen },
+  { id: 'search', label: 'Search', icon: Search },
+];
+
+const TAB_TITLES: Record<NavTab, string> = {
+  today: 'Today',
+  plan: 'Plan',
+  money: 'Money',
+  library: 'Library',
+  search: 'Search',
+};
+
+export const AppShell: React.FC<AppShellProps> = ({ children }) => {
+  const {
+    activeTab,
+    setActiveTab,
+    openQuickAdd,
+    setCommandPaletteOpen,
+    setSettingsOpen,
+    setConflictModalOpen,
+    setReviewReportOpen,
+    syncStatus,
+    syncNow,
+    connectGoogleDrive,
+    conflicts,
+    lockVault,
+    settings,
+    updateSettings,
+    toasts,
+    dismissToast,
+  } = useApp();
+
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const handleSyncPillClick = () => {
+    if (syncStatus === 'Reconnect') {
+      void connectGoogleDrive();
+    } else {
+      void syncNow();
+    }
+  };
+
+  const cycleTheme = () => {
+    const order: ThemeMode[] = ['system', 'light', 'dark'];
+    const idx = order.indexOf(settings.theme);
+    const next = order[(idx + 1) % order.length];
+    void updateSettings({ theme: next });
+  };
+
+  const syncDotClass =
+    syncStatus === 'Synced'
+      ? 'synced'
+      : syncStatus === 'Syncing'
+        ? 'syncing'
+        : syncStatus === 'Reconnect'
+          ? 'reconnect'
+          : '';
+
+  return (
+    <div className="app-shell">
+      {/* Desktop Sidebar */}
+      <aside className="sidebar no-print" aria-label="Primary navigation">
+        <div className="sidebar-brand">
+          <div className="sidebar-logo">
+            <div className="vault-mark" style={{ width: 30, height: 30, fontSize: '1rem', borderRadius: 8 }}>
+              M
+            </div>
+            <span>MAX</span>
+          </div>
+          <button
+            type="button"
+            className="btn-icon"
+            title="Command palette (Ctrl/Cmd+K)"
+            aria-label="Open command palette"
+            onClick={() => setCommandPaletteOpen(true)}
+          >
+            <Command size={16} />
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="btn btn-accent"
+          style={{ width: '100%', justifyContent: 'space-between' }}
+          onClick={() => openQuickAdd()}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+            <Plus size={17} />
+            Quick Add
+          </span>
+          <span
+            style={{
+              fontSize: '0.75rem',
+              opacity: 0.85,
+              padding: '1px 6px',
+              borderRadius: 4,
+              background: 'rgba(255,255,255,0.18)',
+            }}
+          >
+            N
+          </span>
+        </button>
+
+        <nav className="sidebar-nav">
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              className={`nav-item ${activeTab === id ? 'active' : ''}`}
+              aria-current={activeTab === id ? 'page' : undefined}
+              onClick={() => setActiveTab(id)}
+            >
+              <Icon size={18} />
+              <span>{label}</span>
+            </button>
+          ))}
+        </nav>
+
+        {conflicts.length > 0 && (
+          <button
+            type="button"
+            className="btn btn-danger btn-sm"
+            style={{ justifyContent: 'flex-start' }}
+            onClick={() => setConflictModalOpen(true)}
+          >
+            <AlertTriangle size={15} />
+            {conflicts.length} sync conflict{conflicts.length > 1 ? 's' : ''}
+          </button>
+        )}
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--border-subtle)', paddingTop: 10 }}>
+          <button type="button" className="nav-item" onClick={cycleTheme}>
+            {settings.theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}
+            <span style={{ textTransform: 'capitalize' }}>Theme: {settings.theme}</span>
+          </button>
+          <button type="button" className="nav-item" onClick={lockVault}>
+            <Lock size={17} />
+            <span>Lock Vault</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Column */}
+      <div className="shell-main">
+        <header className="topbar no-print">
+          <div className="topbar-left">
+            <h1 className="topbar-title">{TAB_TITLES[activeTab]}</h1>
+          </div>
+
+          <div className="topbar-actions">
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm desktop-only"
+              onClick={() => setCommandPaletteOpen(true)}
+              aria-label="Open command palette"
+            >
+              <Search size={14} />
+              <span>Jump</span>
+              <kbd style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>⌘K</kbd>
+            </button>
+
+            {conflicts.length > 0 && (
+              <button
+                type="button"
+                className="badge badge-terracotta"
+                onClick={() => setConflictModalOpen(true)}
+                title="Review unresolved sync conflicts"
+              >
+                <AlertTriangle size={13} />
+                {conflicts.length}
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="sync-pill"
+              onClick={handleSyncPillClick}
+              title={
+                syncStatus === 'Reconnect'
+                  ? 'Reconnect Google Drive to sync'
+                  : 'Click to sync now'
+              }
+            >
+              <span className={`sync-dot ${syncDotClass}`} aria-hidden="true" />
+              <span>{syncStatus}</span>
+              <RefreshCw size={12} style={{ opacity: 0.7 }} />
+            </button>
+
+            <div className="menu-anchor" ref={menuRef}>
+              <button
+                type="button"
+                className="btn-icon"
+                aria-label="Profile and settings menu"
+                aria-expanded={profileMenuOpen}
+                onClick={() => setProfileMenuOpen((v) => !v)}
+                style={{
+                  border: '1px solid var(--border-subtle)',
+                  background: 'var(--bg-surface)',
+                }}
+              >
+                <User size={17} />
+              </button>
+
+              {profileMenuOpen && (
+                <div className="dropdown-menu" role="menu">
+                  <div style={{ padding: '6px 10px 8px', borderBottom: '1px solid var(--border-subtle)', marginBottom: 4 }}>
+                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+                      {settings.googleUserEmail || 'Local encrypted vault'}
+                    </div>
+                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+                      {settings.lastSyncAt
+                        ? `Last synced ${new Date(settings.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+                        : 'Offline-first mode'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      setSettingsOpen(true);
+                    }}
+                  >
+                    <Settings size={15} />
+                    <span>Settings</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      setReviewReportOpen(true);
+                    }}
+                  >
+                    <FileBarChart2 size={15} />
+                    <span>Weekly & Monthly Report</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      cycleTheme();
+                    }}
+                  >
+                    {settings.theme === 'dark' ? <Moon size={15} /> : <Sun size={15} />}
+                    <span style={{ textTransform: 'capitalize' }}>Theme: {settings.theme}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      lockVault();
+                    }}
+                  >
+                    <Lock size={15} />
+                    <span>Lock Vault</span>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
+
+        <main className="main-scroll">
+          <div className="page-container">{children}</div>
+        </main>
+      </div>
+
+      {/* Mobile Floating Action Button */}
+      <button
+        type="button"
+        className="mobile-fab no-print"
+        aria-label="Quick Add"
+        onClick={() => openQuickAdd()}
+      >
+        <Plus size={24} />
+      </button>
+
+      {/* Mobile Bottom Navigation */}
+      <nav className="mobile-nav no-print" aria-label="Mobile navigation">
+        {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            className={`mobile-nav-btn ${activeTab === id ? 'active' : ''}`}
+            aria-current={activeTab === id ? 'page' : undefined}
+            onClick={() => setActiveTab(id)}
+          >
+            <Icon size={20} />
+            <span>{label}</span>
+          </button>
+        ))}
+      </nav>
+
+      {/* Toast Notifications */}
+      {toasts.length > 0 && (
+        <div className="toast-stack no-print" aria-live="polite" aria-atomic="true">
+          {toasts.map((toast) => (
+            <div
+              key={toast.id}
+              className="toast-item"
+              style={{
+                borderColor:
+                  toast.tone === 'danger'
+                    ? 'var(--status-danger)'
+                    : toast.tone === 'warning'
+                      ? 'var(--status-warning)'
+                      : toast.tone === 'success'
+                        ? 'var(--sage)'
+                        : undefined,
+              }}
+            >
+              <span>{toast.message}</span>
+              <button
+                type="button"
+                className="btn-ghost btn-sm"
+                style={{ padding: '2px 6px', minHeight: 26 }}
+                onClick={() => dismissToast(toast.id)}
+              >
+                Dismiss
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};

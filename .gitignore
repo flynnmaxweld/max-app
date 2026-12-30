@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.local
+.DS_Store
+max-app/android/.gradle/
+max-app/android/app/build/
+max-app/android/build/
+max-app/android/app/release.keystore

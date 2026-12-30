@@ -1,0 +1,11 @@
+.library-split {
+  display: grid;
+  grid-template-columns: minmax(220px, 270px) minmax(0, 1fr);
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .library-split {
+    grid-template-columns: 1fr;
+  }
+}

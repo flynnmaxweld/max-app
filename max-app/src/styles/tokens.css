@@ -1,0 +1,166 @@
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/newsreader/400.css';
+@import '@fontsource/newsreader/500.css';
+@import '@fontsource/newsreader/600.css';
+@import '@fontsource/newsreader/400-italic.css';
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Typography */
+  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+
+  /* Core Surfaces — Warm Ivory */
+  --bg-app: #FAF8F4;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F3EFE7;
+  --bg-elevated: #FFFFFF;
+  --bg-hover: #ECE7DC;
+  --bg-active: #E4DEC9;
+  --bg-input: #FFFFFF;
+
+  /* Ink */
+  --text-primary: #1C1D1A;
+  --text-secondary: #585A52;
+  --text-muted: #7B7D74;
+  --text-on-accent: #FAF8F4;
+
+  /* Borders */
+  --border-subtle: #E6E1D6;
+  --border-strong: #D3CCC0;
+  --border-focus: #4D6B57;
+
+  /* Accents — Muted Sage & Terracotta */
+  --sage: #4D6B57;
+  --sage-hover: #3F5A48;
+  --sage-soft: rgba(77, 107, 87, 0.12);
+  --terracotta: #C65D3B;
+  --terracotta-hover: #B04E2E;
+  --terracotta-soft: rgba(198, 93, 59, 0.12);
+
+  /* Semantic */
+  --status-success: #4D6B57;
+  --status-success-soft: rgba(77, 107, 87, 0.12);
+  --status-warning: #A87324;
+  --status-warning-soft: rgba(168, 115, 36, 0.12);
+  --status-danger: #B3423C;
+  --status-danger-soft: rgba(179, 66, 60, 0.12);
+  --status-info: #486575;
+  --status-info-soft: rgba(72, 101, 117, 0.12);
+
+  /* Elevation (no glassmorphism, subtle hairline + crisp shadow) */
+  --shadow-sm: 0 1px 2px rgba(28, 29, 26, 0.05);
+  --shadow-md: 0 6px 20px rgba(28, 29, 26, 0.08);
+  --shadow-lg: 0 18px 44px rgba(28, 29, 26, 0.14);
+  --backdrop-scrim: rgba(23, 24, 22, 0.45);
+
+  /* Radii & Spacing */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-full: 9999px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+
+  /* Layout */
+  --sidebar-width: 244px;
+  --topbar-height: 56px;
+  --mobile-nav-height: 62px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --bg-app: #171816;
+  --bg-surface: #1F211D;
+  --bg-subtle: #252823;
+  --bg-elevated: #272A25;
+  --bg-hover: #2E322B;
+  --bg-active: #373C33;
+  --bg-input: #1A1C19;
+
+  --text-primary: #F1EEE7;
+  --text-secondary: #AEAEA4;
+  --text-muted: #7F8076;
+  --text-on-accent: #171816;
+
+  --border-subtle: #2E312B;
+  --border-strong: #3E423A;
+  --border-focus: #7DA087;
+
+  --sage: #7DA087;
+  --sage-hover: #8FB199;
+  --sage-soft: rgba(125, 160, 135, 0.16);
+  --terracotta: #E07855;
+  --terracotta-hover: #EC8968;
+  --terracotta-soft: rgba(224, 120, 85, 0.16);
+
+  --status-success: #7DA087;
+  --status-success-soft: rgba(125, 160, 135, 0.16);
+  --status-warning: #D89D43;
+  --status-warning-soft: rgba(216, 157, 67, 0.16);
+  --status-danger: #DF6B64;
+  --status-danger-soft: rgba(223, 107, 100, 0.16);
+  --status-info: #7DA3B5;
+  --status-info-soft: rgba(125, 163, 181, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+  --backdrop-scrim: rgba(10, 11, 10, 0.65);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='system'] {
+    color-scheme: dark;
+
+    --bg-app: #171816;
+    --bg-surface: #1F211D;
+    --bg-subtle: #252823;
+    --bg-elevated: #272A25;
+    --bg-hover: #2E322B;
+    --bg-active: #373C33;
+    --bg-input: #1A1C19;
+
+    --text-primary: #F1EEE7;
+    --text-secondary: #AEAEA4;
+    --text-muted: #7F8076;
+    --text-on-accent: #171816;
+
+    --border-subtle: #2E312B;
+    --border-strong: #3E423A;
+    --border-focus: #7DA087;
+
+    --sage: #7DA087;
+    --sage-hover: #8FB199;
+    --sage-soft: rgba(125, 160, 135, 0.16);
+    --terracotta: #E07855;
+    --terracotta-hover: #EC8968;
+    --terracotta-soft: rgba(224, 120, 85, 0.16);
+
+    --status-success: #7DA087;
+    --status-success-soft: rgba(125, 160, 135, 0.16);
+    --status-warning: #D89D43;
+    --status-warning-soft: rgba(216, 157, 67, 0.16);
+    --status-danger: #DF6B64;
+    --status-danger-soft: rgba(223, 107, 100, 0.16);
+    --status-info: #7DA3B5;
+    --status-info-soft: rgba(125, 163, 181, 0.16);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
+    --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+    --backdrop-scrim: rgba(10, 11, 10, 0.65);
+  }
+}

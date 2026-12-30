@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#171816"/>
+  <rect x="16" y="16" width="480" height="480" rx="98" stroke="#2D302B" stroke-width="4"/>
+  <!-- Muted sage horizon base -->
+  <line x1="120" y1="376" x2="392" y2="376" stroke="#4D6B57" stroke-width="14" stroke-linecap="round"/>
+  <!-- Architectural M monogram in warm ivory -->
+  <path d="M132 340V178C132 169.163 139.163 162 148 162H164.5C171.2 162 177.2 166.16 179.55 172.44L256 304L332.45 172.44C334.8 166.16 340.8 162 347.5 162H364C372.837 162 380 169.163 380 178V340" stroke="#FAF8F4" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Terracotta keystone dot -->
+  <circle cx="256" cy="146" r="24" fill="#C65D3B"/>
+</svg>

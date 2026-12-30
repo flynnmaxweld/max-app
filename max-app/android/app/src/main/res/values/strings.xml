@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MAX</string>
+    <string name="title_activity_main">MAX</string>
+    <string name="package_name">app.maxlife.private</string>
+    <string name="custom_url_scheme">app.maxlife.private</string>
+</resources>
