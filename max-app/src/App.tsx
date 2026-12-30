@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, lazy, Suspense } from 'react';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { AppProvider, useApp } from './state/AppContext';
@@ -7,14 +7,15 @@ import { OnboardingWizard } from './components/auth/OnboardingWizard';
 import { AppShell } from './components/shell/AppShell';
 import { TodayView } from './components/today/TodayView';
 import { PlanView } from './components/plan/PlanView';
-import { MoneyView } from './components/money/MoneyView';
-import { LibraryView } from './components/library/LibraryView';
 import { SearchView } from './components/search/SearchView';
 import { QuickAddModal } from './components/modals/QuickAddModal';
 import { CommandPalette } from './components/modals/CommandPalette';
 import { ConflictModal } from './components/modals/ConflictModal';
 import { SettingsModal } from './components/settings/SettingsModal';
 import { ReviewReportModal } from './components/settings/ReviewReportModal';
+
+const MoneyView = lazy(() => import('./components/money/MoneyView').then(m => ({ default: m.MoneyView })));
+const LibraryView = lazy(() => import('./components/library/LibraryView').then(m => ({ default: m.LibraryView })));
 
 const ActiveView: React.FC = () => {
   const { activeTab } = useApp();
@@ -25,9 +26,17 @@ const ActiveView: React.FC = () => {
     case 'plan':
       return <PlanView />;
     case 'money':
-      return <MoneyView />;
+      return (
+        <Suspense fallback={<div className="p-8 text-center text-stone-500">Loading Money…</div>}>
+          <MoneyView />
+        </Suspense>
+      );
     case 'library':
-      return <LibraryView />;
+      return (
+        <Suspense fallback={<div className="p-8 text-center text-stone-500">Loading Library…</div>}>
+          <LibraryView />
+        </Suspense>
+      );
     case 'search':
       return <SearchView />;
   }
@@ -114,12 +123,14 @@ const MaxRoot: React.FC = () => {
 
   return (
     <AppShell>
-      <ActiveView />
-      <QuickAddModal />
-      <CommandPalette />
-      <ConflictModal />
-      <SettingsModal />
-      <ReviewReportModal />
+      <Suspense fallback={<div className="card-subtle" style={{ margin: 16 }}>Loading…</div>}>
+        <ActiveView />
+        <QuickAddModal />
+        <CommandPalette />
+        <ConflictModal />
+        <SettingsModal />
+        <ReviewReportModal />
+      </Suspense>
     </AppShell>
   );
 };

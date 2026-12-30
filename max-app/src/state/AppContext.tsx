@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { getAutoPassphrase, setAutoPassphrase } from '../crypto/secureStorage';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import { DEFAULT_APP_SETTINGS, VaultRepository } from '../data/repository';
@@ -197,15 +198,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Initial vault detection — seamless auto-init / auto-unlock like a standard app
   useEffect(() => {
     let active = true;
-    const AUTO_KEY_STORAGE = 'max_device_auto_passphrase_v1';
 
-    const getOrCreateAutoPassphrase = (): string => {
-      let existing = localStorage.getItem(AUTO_KEY_STORAGE);
+    const getOrCreateAutoPassphrase = async (): Promise<string> => {
+      let existing = await getAutoPassphrase();
       if (!existing) {
         const bytes = new Uint8Array(24);
         crypto.getRandomValues(bytes);
         existing = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
-        localStorage.setItem(AUTO_KEY_STORAGE, existing);
+        await setAutoPassphrase(existing);
       }
       return existing;
     };
@@ -215,7 +215,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const exists = await repo.hasVault();
         if (!active) return;
         if (exists) {
-          const autoPass = localStorage.getItem(AUTO_KEY_STORAGE);
+          const autoPass = await getAutoPassphrase();
           if (autoPass) {
             try {
               const meta = await repo.unlockWithPassphrase(autoPass);
@@ -234,7 +234,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setVaultStatus('locked');
         } else {
           // First launch: silently initialize encrypted vault so user goes straight to tutorials + Google sign-in
-          const autoPass = getOrCreateAutoPassphrase();
+          const autoPass = await getOrCreateAutoPassphrase();
           const { metadata } = await repo.createVault(autoPass, {
             defaultCurrency: 'INR',
           });
