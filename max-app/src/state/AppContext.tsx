@@ -7,6 +7,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { useRegisterSW } from 'virtual:pwa-register/react';
 import { getAutoPassphrase, setAutoPassphrase } from '../crypto/secureStorage';
 import { Capacitor } from '@capacitor/core';
 import { StatusBar, Style } from '@capacitor/status-bar';
@@ -118,6 +119,18 @@ function applyThemeToDocument(mode: ThemeMode): void {
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const {
+    needRefresh: [needRefresh, setNeedRefresh],
+    updateServiceWorker,
+  } = useRegisterSW({
+    onRegistered(r) {
+      console.log(`SW Registered: ${r}`);
+    },
+    onRegisterError(error) {
+      console.log('SW registration error', error);
+    },
+  });
+
   const repoRef = useRef<VaultRepository | null>(null);
   if (!repoRef.current) {
     repoRef.current = new VaultRepository();
@@ -956,6 +969,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     toasts,
     pushToast,
     dismissToast,
+    needUpdate: needRefresh,
+    updateApp: () => updateServiceWorker(true),
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

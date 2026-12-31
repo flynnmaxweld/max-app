@@ -142,4 +142,8 @@ export interface AppContextValue {
   toasts: ToastItem[];
   pushToast: (message: string, tone?: ToastItem['tone']) => void;
   dismissToast: (id: string) => void;
+
+  // PWA Updates
+  needUpdate: boolean;
+  updateApp: () => void;
 }

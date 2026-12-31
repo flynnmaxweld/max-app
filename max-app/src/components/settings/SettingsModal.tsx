@@ -249,6 +249,8 @@ export const SettingsModal: React.FC = () => {
     importEncryptedBackupFile,
     testNotification,
     pushToast,
+    needUpdate,
+    updateApp,
   } = useApp();
 
   const [tab, setTab] = useState<SettingsTab>('sync');
@@ -891,23 +893,23 @@ export const SettingsModal: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  className="btn btn-primary btn-sm"
+                  className={needUpdate ? 'btn btn-accent btn-sm' : 'btn btn-primary btn-sm'}
                   onClick={() => {
-                    pushToast('Checking for latest update…', 'default');
-                    if ('serviceWorker' in navigator) {
-                      void navigator.serviceWorker.getRegistration().then((reg) => {
-                        if (reg) {
-                          void reg.update().then(() => window.location.reload());
-                        } else {
-                          window.location.reload();
-                        }
-                      });
+                    if (needUpdate) {
+                      updateApp();
                     } else {
-                      window.location.reload();
+                      pushToast('Checking for latest update…', 'default');
+                      if ('serviceWorker' in navigator) {
+                        void navigator.serviceWorker.getRegistration().then((reg) => {
+                          if (reg) {
+                            void reg.update();
+                          }
+                        });
+                      }
                     }
                   }}
                 >
-                  Check &amp; Update Now
+                  {needUpdate ? 'Update Now' : 'Check for Updates'}
                 </button>
               </div>
 

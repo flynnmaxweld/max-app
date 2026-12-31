@@ -61,6 +61,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     updateSettings,
     toasts,
     dismissToast,
+    needUpdate,
+    updateApp,
   } = useApp();
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
@@ -257,6 +259,18 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                         : 'Offline-first mode'}
                     </div>
                   </div>
+                  {needUpdate && (
+                    <button
+                      type="button"
+                      className="dropdown-item"
+                      role="menuitem"
+                      onClick={() => updateApp()}
+                      style={{ background: 'var(--terracotta-soft)', color: 'var(--terracotta)' }}
+                    >
+                      <RefreshCw size={15} className="syncing" />
+                      <strong>Update Available!</strong>
+                    </button>
+                  )}
                   <button
                     type="button"
                     className="dropdown-item"
