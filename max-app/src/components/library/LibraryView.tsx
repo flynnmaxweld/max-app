@@ -493,8 +493,17 @@ export const LibraryView: React.FC = () => {
             />
 
             {notes.length === 0 ? (
-              <div className="empty-state" style={{ padding: '18px 10px' }}>
-                No notes yet. Create your first page.
+              <div className="empty-state" style={{ padding: '18px 10px', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                <span>No notes yet.</span>
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  style={{ minHeight: 40 }}
+                  onClick={() => void handleCreateNote(null)}
+                >
+                  <Plus size={14} />
+                  <span>New page</span>
+                </button>
               </div>
             ) : filteredNotesFlat ? (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
@@ -528,7 +537,7 @@ export const LibraryView: React.FC = () => {
             {!selectedNote ? (
               <div className="empty-state">
                 <BookOpen size={24} style={{ marginBottom: 8, opacity: 0.6 }} />
-                <div>Select a note or create a new page to start writing with Tiptap + Yjs.</div>
+                <div>Select a note or create a new page to start writing.</div>
               </div>
             ) : (
               <>
@@ -936,7 +945,7 @@ export const LibraryView: React.FC = () => {
           </div>
 
           {attachments.length === 0 ? (
-            <div className="empty-state">No encrypted attachments stored yet.</div>
+            <div className="empty-state">No files yet. Use Upload above to add one.</div>
           ) : (
             <div className="row-list">
               {attachments.map((att) => {

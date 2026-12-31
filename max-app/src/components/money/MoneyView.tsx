@@ -510,6 +510,99 @@ export const MoneyView: React.FC = () => {
 
   const quickCategories = txType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
+  // Empty Money screen: show one clear step and hide empty cards
+  if (accounts.length === 0 && transactions.length === 0) {
+    return (
+      <div className="ref-page-container">
+        <div className="card" style={{ display: 'flex', flexDirection: 'column', gap: 16, padding: '24px 20px' }}>
+          <div>
+            <h1 className="serif-heading" style={{ fontSize: '1.65rem', lineHeight: 1.2 }}>
+              Money
+            </h1>
+            <p style={{ color: 'var(--text-secondary)', fontSize: '0.94rem', marginTop: 6, lineHeight: 1.5 }}>
+              Add your first account (like Cash, Bank, or Card) to start tracking spending and savings.
+            </p>
+          </div>
+
+          {!accFormOpen ? (
+            <button
+              type="button"
+              className="btn btn-primary"
+              style={{ minHeight: 48, alignSelf: 'flex-start' }}
+              onClick={() => setAccFormOpen(true)}
+            >
+              <Plus size={16} strokeWidth={1.75} />
+              <span>Add your first account</span>
+            </button>
+          ) : (
+            <form onSubmit={handleCreateAccount} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <div className="grid-2">
+                <label className="field-group">
+                  <span className="field-label">Account name</span>
+                  <input
+                    className="input"
+                    placeholder="Cash, HDFC, Card…"
+                    value={accName}
+                    onChange={(e) => setAccName(e.target.value)}
+                    autoFocus
+                  />
+                </label>
+                <label className="field-group">
+                  <span className="field-label">Type</span>
+                  <select
+                    className="select"
+                    value={accType}
+                    onChange={(e) => setAccType(e.target.value as AccountRecord['type'])}
+                  >
+                    {ACCOUNT_TYPES.map((t) => (
+                      <option key={t.id} value={t.id}>{t.label}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field-group">
+                  <span className="field-label">Currency</span>
+                  <select
+                    className="select"
+                    value={accCurrency}
+                    onChange={(e) => setAccCurrency(e.target.value)}
+                  >
+                    {CURRENCY_OPTIONS.map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="field-group">
+                  <span className="field-label">Starting balance</span>
+                  <input
+                    className="input tabular-nums"
+                    inputMode="decimal"
+                    placeholder="0"
+                    value={accOpening}
+                    onChange={(e) => setAccOpening(e.target.value)}
+                  />
+                </label>
+              </div>
+              <div style={{ display: 'flex', gap: 8 }}>
+                <button type="submit" className="btn btn-primary" style={{ minHeight: 44 }}>
+                  <Check size={16} />
+                  <span>Save account</span>
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-ghost"
+                  style={{ minHeight: 44 }}
+                  onClick={() => setAccFormOpen(false)}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="ref-page-container">
       {/* Header & Actions */}
@@ -576,7 +669,7 @@ export const MoneyView: React.FC = () => {
                 onClick={() => setLogFormOpen((v) => !v)}
               >
                 <Plus size={15} strokeWidth={1.5} />
-                <span>{logFormOpen ? 'Close' : 'Log'}</span>
+                <span>{logFormOpen ? 'Close' : 'Add'}</span>
               </button>
             </div>
           </div>
@@ -625,7 +718,7 @@ export const MoneyView: React.FC = () => {
             onClick={() => setLogFormOpen((v) => !v)}
           >
             <Plus size={15} strokeWidth={1.5} />
-            <span>{logFormOpen ? 'Close' : 'Log'}</span>
+            <span>{logFormOpen ? 'Close' : 'Add'}</span>
           </button>
         )}
         <button
@@ -803,7 +896,7 @@ export const MoneyView: React.FC = () => {
                 style={{ whiteSpace: 'nowrap' }}
               >
                 <Check size={16} />
-                <span>Log</span>
+                <span>Add</span>
               </button>
             </div>
           </div>

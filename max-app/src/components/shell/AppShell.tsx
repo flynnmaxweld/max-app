@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
 import { todayPlainDate } from '../../services/dates';
-import { parseSmartCapture } from '../../services/smartCapture';
+import { parseSmartCapture, type CaptureMode } from '../../services/smartCapture';
 import type { NavTab } from '../../types/domain';
 import type { QuickAddKind } from '../../state/appTypes';
 
@@ -52,11 +52,11 @@ const MOBILE_NAV_ITEMS: Array<{
 ];
 
 const TAB_PLACEHOLDERS: Record<NavTab, string> = {
-  today: 'Task, "250 coffee", or "note: …"',
-  plan: 'Task, "call Sam tomorrow", or "p1 …"',
-  money: 'Expense "250 lunch" or "+50000 salary"',
-  library: 'Write a journal line or "note: …"',
-  search: 'Search vault or add a task…',
+  today: 'Add anything…',
+  plan: 'Add a task…',
+  money: 'Try "250 lunch"',
+  library: 'Write a journal line…',
+  search: 'Add a task…',
 };
 
 const TAB_QUICK_ADD_KIND: Record<NavTab, QuickAddKind> = {
@@ -98,6 +98,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     settings,
     accounts,
     createRecord,
+    deleteRecord,
     pushToast,
     toasts,
     dismissToast,
@@ -109,6 +110,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [composerValue, setComposerValue] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [captureMode, setCaptureMode] = useState<CaptureMode | null>(null);
+  const [captureAccountId, setCaptureAccountId] = useState('');
   const [listening, setListening] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -140,9 +143,26 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           ? 'reconnect'
           : '';
 
+  // Reset manual capture mode when input clears or tab changes
+  useEffect(() => {
+    setCaptureMode(null);
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (composerValue.trim() === '' && captureMode !== null) {
+      setCaptureMode(null);
+    }
+  }, [composerValue, captureMode]);
+
+  useEffect(() => {
+    if (accounts.length > 0 && !accounts.some((a) => a.id === captureAccountId)) {
+      setCaptureAccountId(accounts[0].id);
+    }
+  }, [accounts, captureAccountId]);
+
   const smartPreview = useMemo(
-    () => parseSmartCapture(composerValue, activeTab, settings.defaultCurrency || 'INR'),
-    [composerValue, activeTab, settings.defaultCurrency],
+    () => parseSmartCapture(composerValue, activeTab, settings.defaultCurrency || 'INR', captureMode),
+    [composerValue, activeTab, settings.defaultCurrency, captureMode],
   );
 
   const handleComposerSubmit = async (e: React.FormEvent) => {
@@ -157,12 +177,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     setSubmitting(true);
     try {
       const today = todayPlainDate();
-      const parsed = smartPreview ?? parseSmartCapture(text, activeTab, settings.defaultCurrency || 'INR');
-      if (!parsed) return;
+      const parsed = smartPreview;
+      if (!parsed) {
+        pushToast('Add an amount, like "250 coffee".', 'warning');
+        return;
+      }
 
       if (parsed.kind === 'transaction') {
-        let targetAccountId = accounts[0]?.id ?? '';
-        if (!targetAccountId) {
+        let targetAccountId = captureAccountId || accounts[0]?.id || '';
+        if (!targetAccountId || !accounts.some((a) => a.id === targetAccountId)) {
           const created = await createRecord('account', {
             name: 'Cash',
             type: 'cash',
@@ -171,7 +194,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           });
           targetAccountId = created.id;
         }
-        await createRecord('transaction', {
+        const savedTx = await createRecord('transaction', {
           txType: parsed.txType,
           amountMinor: parsed.amountMinor,
           category: parsed.category,
@@ -183,7 +206,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           recurrence: 'none',
         });
         setComposerValue('');
-        pushToast(`${parsed.badge} logged.`, 'success');
+        pushToast(`${parsed.badge} added.`, 'success', {
+          label: 'Undo',
+          onClick: () => {
+            void deleteRecord(savedTx.id);
+          },
+        });
       } else if (parsed.kind === 'note') {
         await createRecord('note', {
           title: parsed.text.slice(0, 60),
@@ -213,7 +241,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         setComposerValue('');
         pushToast('Journal entry saved.', 'success');
       } else {
-        await createRecord('task', {
+        const savedTask = await createRecord('task', {
           title: parsed.title,
           notes: '',
           done: false,
@@ -226,8 +254,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           reminderTime: null,
         });
         setComposerValue('');
-        pushToast(`${parsed.badge} added.`, 'success');
+        pushToast(`${parsed.badge} added.`, 'success', {
+          label: 'Undo',
+          onClick: () => {
+            void deleteRecord(savedTask.id);
+          },
+        });
       }
+      setCaptureMode(null);
     } finally {
       setSubmitting(false);
     }
@@ -463,9 +497,36 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
           {/* Persistent Bottom Composer Bar (Smart Natural-Language Capture) */}
           <div className="ref-composer-wrap no-print">
-            {smartPreview && composerValue.trim().length > 0 && (
-              <div className="smart-preview-row" aria-live="polite">
-                <span className="smart-preview-chip">{smartPreview.badge}</span>
+            {composerValue.trim().length > 0 && (
+              <div className="smart-preview-row">
+                <span className="smart-preview-chip" aria-live="polite">
+                  {smartPreview?.badge ?? 'Add an amount'}
+                </span>
+                {(['task', 'expense', 'income', 'note'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    className="capture-mode"
+                    aria-pressed={captureMode === m}
+                    onClick={() => setCaptureMode(captureMode === m ? null : m)}
+                  >
+                    {m[0].toUpperCase() + m.slice(1)}
+                  </button>
+                ))}
+                {smartPreview?.kind === 'transaction' && accounts.length > 1 && (
+                  <select
+                    aria-label="Account for transaction"
+                    className="capture-account-select"
+                    value={captureAccountId}
+                    onChange={(e) => setCaptureAccountId(e.target.value)}
+                  >
+                    {accounts.map((acc) => (
+                      <option key={acc.id} value={acc.id}>
+                        {acc.name}
+                      </option>
+                    ))}
+                  </select>
+                )}
               </div>
             )}
             <form className="ref-composer" onSubmit={(e) => void handleComposerSubmit(e)}>
@@ -524,6 +585,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   onClick={() => setActiveTab(id)}
                 >
                   <Icon size={21} strokeWidth={1.5} />
+                  <span className="nav-label">{label}</span>
                 </button>
               );
             })}

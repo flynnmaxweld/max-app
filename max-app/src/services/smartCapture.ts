@@ -36,7 +36,7 @@ const CATEGORY_KEYWORDS: Array<[string, string[]]> = [
   ['Groceries', ['grocery', 'groceries', 'milk', 'veg', 'vegetables', 'blinkit', 'zepto', 'instamart', 'supermarket', 'mart']],
   ['Transport', ['uber', 'ola', 'rapido', 'fuel', 'petrol', 'diesel', 'metro', 'bus', 'train', 'flight', 'taxi', 'cab', 'auto', 'parking']],
   ['Bills', ['bill', 'rent', 'wifi', 'internet', 'electricity', 'power', 'water', 'recharge', 'mobile', 'phone', 'netflix', 'spotify', 'subscription']],
-  ['Health', ['med', 'medicine', 'pharmacy', 'doctor', 'hospital', 'gym', 'health', 'clinic', 'dental']],
+  ['Health', ['med', 'medicine', 'medical', 'pharmacy', 'doctor', 'hospital', 'gym', 'health', 'clinic', 'dental']],
   ['Shopping', ['amazon', 'flipkart', 'myntra', 'shoes', 'clothes', 'shopping', 'order', 'gadget']],
   ['Salary', ['salary', 'payroll', 'stipend', 'freelance', 'client', 'refund', 'dividend', 'interest', 'bonus']],
 ];
@@ -46,7 +46,7 @@ const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'frida
 function inferCategory(text: string, fallback: string): string {
   const lower = text.toLowerCase();
   for (const [category, words] of CATEGORY_KEYWORDS) {
-    if (words.some((w) => lower.includes(w))) {
+    if (words.some((w) => new RegExp(`\\b${w}(?:s|es)?\\b`).test(lower))) {
       return category;
     }
   }
@@ -72,29 +72,55 @@ function formatShortCurrency(amountMinor: number, currency: string): string {
   return `${currency} ${formatted}`;
 }
 
+export type CaptureMode = 'task' | 'expense' | 'income' | 'note';
+
 export function parseSmartCapture(
   rawInput: string,
   activeTab: NavTab,
   currency: string = 'INR',
+  mode: CaptureMode | null = null,
 ): SmartCaptureResult | null {
   const input = rawInput.trim();
   if (!input) return null;
 
   const today = todayPlainDate();
 
-  // Explicit prefixes
+  // A type picked by the person always beats the guess
+  if (mode === 'note') {
+    return { kind: 'note', text: input.replace(/^(?:note|n):\s*/i, ''), badge: 'Note' };
+  }
+  if (mode === 'expense' || mode === 'income') {
+    const found = input.match(/\d[\d,]*(?:\.\d{1,2})?/);
+    const amountMinor = found ? Math.round(Number(found[0].replace(/,/g, '')) * 100) : 0;
+    if (!found || amountMinor <= 0) return null;
+    const rest = input.replace(found[0], ' ').replace(/[₹$€£+]/g, ' ').replace(/\s+/g, ' ').trim();
+    const category = inferCategory(rest, mode === 'income' ? 'Salary' : 'Other');
+    const label = mode === 'income' ? 'Income' : 'Expense';
+    return {
+      kind: 'transaction',
+      txType: mode,
+      amountMinor,
+      category,
+      merchant: rest || category,
+      date: today,
+      badge: `${label} · ${category} · ${formatShortCurrency(amountMinor, currency)}`,
+    };
+  }
+  const isTask = mode === 'task';
+
+  // Explicit prefixes (ignored when user explicitly picked Task)
   const noteMatch = input.match(/^(?:note|n):\s*(.+)$/is);
-  if (noteMatch) {
+  if (!isTask && noteMatch) {
     return { kind: 'note', text: noteMatch[1].trim(), badge: 'Note' };
   }
 
   const journalMatch = input.match(/^(?:journal|j):\s*(.+)$/is);
-  if (journalMatch) {
+  if (!isTask && journalMatch) {
     return { kind: 'journal', text: journalMatch[1].trim(), badge: 'Journal' };
   }
 
   // Bank/UPI SMS alert auto-detection
-  if (/\b(?:debited|credited|upi|avl\s*bal|a\/c|spent|paid)\b/i.test(input)) {
+  if (!isTask && /\b(?:debited|credited|upi|avl\s*bal|a\/c|spent|paid)\b/i.test(input)) {
     const parsed = parseBankAlertText(input, DEFAULT_AUTO_CATEGORY_RULES);
     if (parsed && parsed.amountMinor > 0) {
       const label = parsed.txType === 'income' ? 'Income' : 'Expense';
@@ -112,7 +138,7 @@ export function parseSmartCapture(
 
   // Explicit income prefix: "+50000 salary" or "income 1500 freelance"
   const incomeMatch = input.match(/^(?:\+|income\s+)(\d+(?:\.\d{1,2})?)\s*(.*)$/i);
-  if (incomeMatch) {
+  if (incomeMatch && !isTask) {
     const amountMinor = Math.round(Number.parseFloat(incomeMatch[1]) * 100);
     if (amountMinor > 0) {
       const rest = incomeMatch[2].trim();
@@ -134,7 +160,7 @@ export function parseSmartCapture(
     input.match(/^(?:₹|rs\.?|\$|€|£|inr|usd)\s*(\d+(?:\.\d{1,2})?)\s*(.*)$/i) ??
     input.match(/^(.+?)\s+(?:₹|rs\.?|\$|€|£)\s*(\d+(?:\.\d{1,2})?)$/i);
 
-  if (currencyAmount) {
+  if (currencyAmount && !isTask) {
     const isLeadingAmount = /^\d/.test(currencyAmount[1]);
     const amtStr = isLeadingAmount ? currencyAmount[1] : currencyAmount[2];
     const desc = (isLeadingAmount ? currencyAmount[2] : currencyAmount[1]).trim();
@@ -156,7 +182,7 @@ export function parseSmartCapture(
   // Natural "word amount" or "amount word" (when on Money tab, or when category keyword is clear)
   const looseAmtStart = input.match(/^(\d+(?:\.\d{1,2})?)\s+([a-zA-Z].*)$/);
   const looseAmtEnd = input.match(/^([a-zA-Z][a-zA-Z\s'-]*?)\s+(\d+(?:\.\d{1,2})?)$/);
-  if (looseAmtStart || looseAmtEnd) {
+  if (!isTask && (looseAmtStart || looseAmtEnd)) {
     const amtStr = looseAmtStart ? looseAmtStart[1] : looseAmtEnd![2];
     const desc = (looseAmtStart ? looseAmtStart[2] : looseAmtEnd![1]).trim();
     const amountMinor = Math.round(Number.parseFloat(amtStr) * 100);
@@ -180,7 +206,7 @@ export function parseSmartCapture(
   }
 
   // On Library tab, plain text saves as Journal
-  if (activeTab === 'library') {
+  if (!isTask && activeTab === 'library') {
     return { kind: 'journal', text: input, badge: 'Journal' };
   }
 

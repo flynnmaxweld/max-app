@@ -185,7 +185,7 @@ export const SearchView: React.FC = () => {
 
   return (
     <div className="ref-page-container">
-      <section className="card" aria-label="Search unlocked vault">
+      <section className="card" aria-label="Search everything">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <SearchIcon size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
           <input
@@ -260,8 +260,21 @@ export const SearchView: React.FC = () => {
         </div>
 
         {results.length === 0 ? (
-          <div className="empty-state">
-            No matching records found. Try another keyword or clear filters.
+          <div className="empty-state" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+            <span>Nothing matched your search.</span>
+            {(query.trim() || kindFilter !== 'all') && (
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                style={{ minHeight: 40 }}
+                onClick={() => {
+                  setQuery('');
+                  setKindFilter('all');
+                }}
+              >
+                Clear search
+              </button>
+            )}
           </div>
         ) : (
           <div className="row-list">

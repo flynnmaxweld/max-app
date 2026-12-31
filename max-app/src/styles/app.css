@@ -3124,3 +3124,14 @@ input[type='checkbox']:checked {
   background: var(--terracotta);
   color: #000000;
 }
+
+/* Capture type chips & account picker */
+.smart-preview-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.capture-mode { min-height: 44px; padding: 0 12px; border: 1px solid var(--border-strong); border-radius: 999px; background: transparent; color: var(--text-secondary); font: inherit; font-size: 0.8rem; }
+.capture-mode[aria-pressed='true'] { border-color: var(--accent); color: var(--accent); }
+.capture-account-select { min-height: 44px; padding: 0 10px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--bg-surface); color: var(--text-primary); font: inherit; font-size: 0.8rem; }
+
+/* Labelled bottom nav, one-line filter rows */
+.ref-bottom-nav-btn { flex-direction: column; gap: 2px; min-height: 52px; }
+.nav-label { font-size: 0.72rem; line-height: 1.2; }
+.minimal-empty .btn { margin-top: 10px; min-height: 44px; }

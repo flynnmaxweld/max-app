@@ -19,6 +19,13 @@ function greetingForHour(hour: number): string {
 export const TodayView: React.FC = () => {
   const {
     tasks,
+    habits,
+    events,
+    transactions,
+    accounts,
+    settings,
+    toggleHabitDate,
+    openQuickAdd,
     conflicts,
     toggleTaskDone,
     setActiveTab,
@@ -52,6 +59,19 @@ export const TodayView: React.FC = () => {
     () => tasks.filter((t) => t.done && t.dueDate === today).length,
     [tasks, today],
   );
+
+  const weekday = new Date().getDay();
+  const dueHabits = habits.filter(
+    (h) => h.cadence === 'daily' || (h.cadence === 'weekdays' && weekday > 0 && weekday < 6),
+  );
+  const todayEvents = events
+    .filter((e) => new Date(e.startInstant).toDateString() === new Date().toDateString())
+    .sort((a, b) => a.startInstant.localeCompare(b.startInstant));
+  const currency = settings.defaultCurrency || 'INR';
+  const sameCurrency = new Set(accounts.filter((a) => a.currency === currency).map((a) => a.id));
+  const spentMinor = transactions
+    .filter((t) => t.txType === 'expense' && t.date === today && sameCurrency.has(t.accountId))
+    .reduce((sum, t) => sum + t.amountMinor, 0);
 
   const totalOpen = overdueTasks.length + dueTodayTasks.length;
   const totalTodayAll = dueTodayTasks.length + completedTodayCount;
@@ -168,7 +188,10 @@ export const TodayView: React.FC = () => {
 
         {dueTodayTasks.length === 0 ? (
           <div className="minimal-empty">
-            Nothing scheduled right now. Add a task below.
+            <p>Nothing due today.</p>
+            <button type="button" className="btn btn-secondary" onClick={() => openQuickAdd('task')}>
+              Add a task
+            </button>
           </div>
         ) : (
           <div className="minimal-row-list">
@@ -200,6 +223,60 @@ export const TodayView: React.FC = () => {
           </div>
         )}
       </section>
+
+      {todayEvents.length > 0 && (
+        <section className="minimal-task-section" aria-label="Events today">
+          <div className="minimal-section-label"><span>Events</span></div>
+          <div className="minimal-row-list">
+            {todayEvents.map((e) => (
+              <div key={e.id} className="minimal-row-item">
+                <button type="button" className="minimal-row-title" onClick={() => navigateToRecord(e)}>
+                  {e.title}
+                </button>
+                <span className="minimal-row-meta tabular-nums">
+                  {e.allDay
+                    ? 'All day'
+                    : new Date(e.startInstant).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {dueHabits.length > 0 && (
+        <section className="minimal-task-section" aria-label="Habits today">
+          <div className="minimal-section-label"><span>Habits</span></div>
+          <div className="minimal-row-list">
+            {dueHabits.map((h) => {
+              const done = h.completedDates.includes(today);
+              return (
+                <div key={h.id} className="minimal-row-item">
+                  <button
+                    type="button"
+                    className={`check-circle ${done ? 'checked' : ''}`}
+                    aria-label={`${h.title} done today`}
+                    aria-pressed={done}
+                    onClick={() => void toggleHabitDate(h.id, today)}
+                  >
+                    {done && <Check size={12} strokeWidth={2} />}
+                  </button>
+                  <span className="minimal-row-title">{h.title}</span>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {spentMinor > 0 && (
+        <button type="button" className="minimal-summary-pill tabular-nums" onClick={() => setActiveTab('money')}>
+          <span>
+            Spent today: {new Intl.NumberFormat(undefined, { style: 'currency', currency }).format(spentMinor / 100)}
+          </span>
+          <ChevronRight size={14} strokeWidth={1.5} />
+        </button>
+      )}
     </div>
   );
 };

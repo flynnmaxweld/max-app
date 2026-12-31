@@ -89,6 +89,7 @@ export const PlanView: React.FC = () => {
     deleteRecord,
     toggleTaskDone,
     toggleHabitDate,
+    openQuickAdd,
     pushToast,
   } = useApp();
 
@@ -97,7 +98,6 @@ export const PlanView: React.FC = () => {
 
   // Tasks state
   const [taskBucket, setTaskBucket] = useState<TaskBucket>('today');
-  const [newTaskTitle, setNewTaskTitle] = useState('');
   const [editingTask, setEditingTask] = useState<TaskRecord | null>(null);
   const [subtaskDraft, setSubtaskDraft] = useState('');
 
@@ -187,26 +187,6 @@ export const PlanView: React.FC = () => {
       return (a.dueDate ?? '9999-99-99').localeCompare(b.dueDate ?? '9999-99-99');
     });
   }, [tasks, taskBucket, today]);
-
-  const handleQuickCreateTask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const title = newTaskTitle.trim();
-    if (!title) return;
-    await createRecord('task', {
-      title,
-      notes: '',
-      done: false,
-      inbox: taskBucket === 'inbox',
-      dueDate: taskBucket === 'inbox' ? null : taskBucket === 'upcoming' ? addDaysPlain(today, 1) : today,
-      priority: 'medium',
-      subtasks: [],
-      recurrence: 'none',
-      projectId: null,
-      reminderTime: null,
-    });
-    setNewTaskTitle('');
-    pushToast('Task saved on device.', 'success');
-  };
 
   const handleSaveTaskEdits = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -441,72 +421,87 @@ export const PlanView: React.FC = () => {
 
   return (
     <div className="ref-page-container">
-      {/* Section Tabs */}
-      <div className="pill-tabs" role="tablist" aria-label="Plan sections">
-        {(
-          [
-            ['tasks', 'Tasks'],
-            ['calendar', 'Calendar'],
-            ['projects', 'Projects'],
-            ['habits', 'Habits'],
-            ['goals', 'Goals'],
-          ] as Array<[PlanSection, string]>
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            type="button"
-            role="tab"
-            aria-selected={section === id}
-            className={`pill-tab ${section === id ? 'active' : ''}`}
-            onClick={() => setSection(id)}
+      {/* Notion-style clean page header with single view switcher */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+          <h1 className="serif-heading" style={{ fontSize: '1.6rem', fontWeight: 400, lineHeight: 1.15 }}>
+            {section === 'tasks'
+              ? 'Tasks'
+              : section === 'calendar'
+                ? 'Calendar'
+                : section === 'projects'
+                  ? 'Projects'
+                  : section === 'habits'
+                    ? 'Habits'
+                    : 'Goals'}
+          </h1>
+          <select
+            aria-label="Plan section"
+            className="select"
+            style={{ width: 'auto', minHeight: 38, padding: '4px 10px', fontSize: '0.84rem', background: 'var(--bg-surface)' }}
+            value={section}
+            onChange={(e) => setSection(e.target.value as PlanSection)}
           >
-            {label}
+            <option value="tasks">Tasks</option>
+            <option value="calendar">Calendar</option>
+            <option value="projects">Projects</option>
+            <option value="habits">Habits</option>
+            <option value="goals">Goals</option>
+          </select>
+        </div>
+
+        {section === 'tasks' && (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            style={{ minHeight: 40 }}
+            onClick={() => openQuickAdd('task')}
+          >
+            <Plus size={15} strokeWidth={1.75} />
+            <span>New task</span>
           </button>
-        ))}
+        )}
       </div>
 
       {/* ======================== TASKS ======================== */}
       {section === 'tasks' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', alignItems: 'center' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-              {(
-                [
-                  ['inbox', 'Inbox'],
-                  ['today', 'Today'],
-                  ['upcoming', 'Upcoming'],
-                  ['completed', 'Completed'],
-                  ['all', 'All'],
-                ] as Array<[TaskBucket, string]>
-              ).map(([b, label]) => (
-                <button
-                  key={b}
-                  type="button"
-                  className={`chip ${taskBucket === b ? 'active' : ''}`}
-                  onClick={() => setTaskBucket(b)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
+          {/* Single clean row of filter chips */}
+          <div style={{ display: 'flex', gap: 6, overflowX: 'auto', maxWidth: '100%', paddingBottom: 2 }}>
+            {(
+              [
+                ['today', 'Today'],
+                ['inbox', 'Inbox'],
+                ['upcoming', 'Upcoming'],
+                ['completed', 'Done'],
+                ['all', 'All'],
+              ] as Array<[TaskBucket, string]>
+            ).map(([b, label]) => (
+              <button
+                key={b}
+                type="button"
+                className={`chip ${taskBucket === b ? 'active' : ''}`}
+                style={{ minHeight: 40 }}
+                onClick={() => setTaskBucket(b)}
+              >
+                {label}
+              </button>
+            ))}
           </div>
 
-          <form onSubmit={handleQuickCreateTask} style={{ display: 'flex', gap: 8 }}>
-            <input
-              className="input"
-              value={newTaskTitle}
-              onChange={(e) => setNewTaskTitle(e.target.value)}
-              placeholder={`Add task to ${taskBucket === 'inbox' ? 'Inbox' : taskBucket}…`}
-              aria-label="New task title"
-            />
-            <button type="submit" className="btn btn-primary">
-              <Plus size={17} />
-              Add
-            </button>
-          </form>
-
           {filteredTasks.length === 0 ? (
-            <div className="empty-state">No tasks in this view.</div>
+            <div className="empty-state" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+              <span>No tasks here yet.</span>
+              <button
+                type="button"
+                className="btn btn-secondary"
+                style={{ minHeight: 44 }}
+                onClick={() => openQuickAdd('task')}
+              >
+                <Plus size={15} strokeWidth={1.75} />
+                <span>Add a task</span>
+              </button>
+            </div>
           ) : (
             <div className="row-list">
               {filteredTasks.map((task) => {
