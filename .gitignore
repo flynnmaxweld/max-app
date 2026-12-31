@@ -6,3 +6,4 @@ max-app/android/.gradle/
 max-app/android/app/build/
 max-app/android/build/
 max-app/android/app/release.keystore
+.claude/

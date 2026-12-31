@@ -34,5 +34,19 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
       }
     })
-  ]
+  ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return;
+          if (id.includes('@tiptap') || id.includes('prosemirror')) return 'tiptap-vendor';
+          if (id.includes('lucide-react')) return 'icons-vendor';
+          if (id.includes('yjs')) return 'yjs-vendor';
+          if (id.includes('dexie') || id.includes('hash-wasm')) return 'crypto-db-vendor';
+          if (id.includes('react-dom') || id.includes('/react/') || id.includes('\\react\\')) return 'react-vendor';
+        }
+      }
+    }
+  }
 });

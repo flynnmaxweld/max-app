@@ -3,19 +3,39 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { AppProvider, useApp } from './state/AppContext';
 import { VaultGate } from './components/auth/VaultGate';
-import { OnboardingWizard } from './components/auth/OnboardingWizard';
 import { AppShell } from './components/shell/AppShell';
 import { TodayView } from './components/today/TodayView';
-import { PlanView } from './components/plan/PlanView';
-import { SearchView } from './components/search/SearchView';
-import { QuickAddModal } from './components/modals/QuickAddModal';
-import { CommandPalette } from './components/modals/CommandPalette';
-import { ConflictModal } from './components/modals/ConflictModal';
-import { SettingsModal } from './components/settings/SettingsModal';
-import { ReviewReportModal } from './components/settings/ReviewReportModal';
 
-const MoneyView = lazy(() => import('./components/money/MoneyView').then(m => ({ default: m.MoneyView })));
-const LibraryView = lazy(() => import('./components/library/LibraryView').then(m => ({ default: m.LibraryView })));
+const OnboardingWizard = lazy(() =>
+  import('./components/auth/OnboardingWizard').then((m) => ({ default: m.OnboardingWizard })),
+);
+const PlanView = lazy(() =>
+  import('./components/plan/PlanView').then((m) => ({ default: m.PlanView })),
+);
+const SearchView = lazy(() =>
+  import('./components/search/SearchView').then((m) => ({ default: m.SearchView })),
+);
+const MoneyView = lazy(() =>
+  import('./components/money/MoneyView').then((m) => ({ default: m.MoneyView })),
+);
+const LibraryView = lazy(() =>
+  import('./components/library/LibraryView').then((m) => ({ default: m.LibraryView })),
+);
+const QuickAddModal = lazy(() =>
+  import('./components/modals/QuickAddModal').then((m) => ({ default: m.QuickAddModal })),
+);
+const CommandPalette = lazy(() =>
+  import('./components/modals/CommandPalette').then((m) => ({ default: m.CommandPalette })),
+);
+const ConflictModal = lazy(() =>
+  import('./components/modals/ConflictModal').then((m) => ({ default: m.ConflictModal })),
+);
+const SettingsModal = lazy(() =>
+  import('./components/settings/SettingsModal').then((m) => ({ default: m.SettingsModal })),
+);
+const ReviewReportModal = lazy(() =>
+  import('./components/settings/ReviewReportModal').then((m) => ({ default: m.ReviewReportModal })),
+);
 
 const ActiveView: React.FC = () => {
   const { activeTab } = useApp();
@@ -24,21 +44,29 @@ const ActiveView: React.FC = () => {
     case 'today':
       return <TodayView />;
     case 'plan':
-      return <PlanView />;
+      return (
+        <Suspense fallback={<div className="card-subtle">Loading Plan…</div>}>
+          <PlanView />
+        </Suspense>
+      );
     case 'money':
       return (
-        <Suspense fallback={<div className="p-8 text-center text-stone-500">Loading Money…</div>}>
+        <Suspense fallback={<div className="card-subtle">Loading Money…</div>}>
           <MoneyView />
         </Suspense>
       );
     case 'library':
       return (
-        <Suspense fallback={<div className="p-8 text-center text-stone-500">Loading Library…</div>}>
+        <Suspense fallback={<div className="card-subtle">Loading Library…</div>}>
           <LibraryView />
         </Suspense>
       );
     case 'search':
-      return <SearchView />;
+      return (
+        <Suspense fallback={<div className="card-subtle">Loading Search…</div>}>
+          <SearchView />
+        </Suspense>
+      );
   }
 };
 
@@ -118,7 +146,11 @@ const MaxRoot: React.FC = () => {
   }
 
   if (settings.onboardingCompleted === false) {
-    return <OnboardingWizard />;
+    return (
+      <Suspense fallback={<div className="vault-gate"><div className="vault-card">Loading…</div></div>}>
+        <OnboardingWizard />
+      </Suspense>
+    );
   }
 
   return (
