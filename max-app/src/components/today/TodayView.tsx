@@ -1,13 +1,20 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Bell,
+  BookOpen,
   Calendar as CalendarIcon,
   Check,
+  CheckCircle2,
   ChevronRight,
+  Flame,
+  Pause,
+  Play,
   Plus,
+  RotateCcw,
   SlidersHorizontal,
   Sparkles,
+  Target,
   Wallet,
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
@@ -114,6 +121,22 @@ export const TodayView: React.FC = () => {
   const [inlineTaskTitle, setInlineTaskTitle] = useState('');
   const [journalDraft, setJournalDraft] = useState('');
   const [journalMood, setJournalMood] = useState<JournalRecord['mood']>('calm');
+  const [focusSeconds, setFocusSeconds] = useState(25 * 60);
+  const [focusRunning, setFocusRunning] = useState(false);
+
+  useEffect(() => {
+    if (!focusRunning) return;
+    const id = window.setInterval(() => {
+      setFocusSeconds((prev) => {
+        if (prev <= 1) {
+          setFocusRunning(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(id);
+  }, [focusRunning]);
 
   const todayFormatted = useMemo(() => {
     return new Date().toLocaleDateString(undefined, {
@@ -237,9 +260,12 @@ export const TodayView: React.FC = () => {
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>
             {todayFormatted}
           </p>
-          <h2 className="serif-heading" style={{ fontSize: '1.85rem', marginTop: 2 }}>
+          <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
             {greetingForHour(new Date().getHours())}
           </h2>
+          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 2 }}>
+            Small steps. Big changes.
+          </p>
         </div>
 
         <button
@@ -252,6 +278,106 @@ export const TodayView: React.FC = () => {
           Customize Today
         </button>
       </div>
+
+      {/* Apple Bento Quick-Access Grid + Focus Timer */}
+      <section className="apple-home-top" aria-label="Overview and Focus">
+        <div className="apple-bento-grid">
+          <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('plan')}>
+            <span className="apple-row-icon" style={{ background: '#0A84FF' }}>
+              <CheckCircle2 size={17} />
+            </span>
+            <div className="apple-bento-title">Tasks</div>
+            <div className="apple-bento-sub">{dueTodayTasks.length + overdueTasks.length} pending</div>
+          </button>
+
+          <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('plan')}>
+            <span className="apple-row-icon" style={{ background: '#30D158' }}>
+              <Flame size={17} />
+            </span>
+            <div className="apple-bento-title">Habits</div>
+            <div className="apple-bento-sub">{habits.length} active</div>
+          </button>
+
+          <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('money')}>
+            <span className="apple-row-icon" style={{ background: '#FFD60A', color: '#000000' }}>
+              <Wallet size={17} />
+            </span>
+            <div className="apple-bento-title">Money</div>
+            <div className="apple-bento-sub">{formatMoneyMinor(monthlyPulse.savings, settings.defaultCurrency)}</div>
+          </button>
+
+          <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('library')}>
+            <span className="apple-row-icon" style={{ background: '#BF5AF2' }}>
+              <BookOpen size={17} />
+            </span>
+            <div className="apple-bento-title">Notes</div>
+            <div className="apple-bento-sub">{journals.length} entries</div>
+          </button>
+
+          <button type="button" className="apple-bento-tile" onClick={() => setFocusRunning((r) => !r)}>
+            <span className="apple-row-icon" style={{ background: '#FF375F' }}>
+              <Target size={17} />
+            </span>
+            <div className="apple-bento-title">Focus</div>
+            <div className="apple-bento-sub">
+              {String(Math.floor(focusSeconds / 60)).padStart(2, '0')}:
+              {String(focusSeconds % 60).padStart(2, '0')}
+            </div>
+          </button>
+
+          <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('plan')}>
+            <span className="apple-row-icon" style={{ background: '#FF9F0A' }}>
+              <CalendarIcon size={17} />
+            </span>
+            <div className="apple-bento-title">Calendar</div>
+            <div className="apple-bento-sub">{todayEvents.length} events</div>
+          </button>
+        </div>
+
+        <div className="card apple-focus-card">
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+            <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>Focus Timer</span>
+            <button
+              type="button"
+              className="btn-icon"
+              aria-label="Reset focus timer"
+              onClick={() => {
+                setFocusRunning(false);
+                setFocusSeconds(25 * 60);
+              }}
+            >
+              <RotateCcw size={15} />
+            </button>
+          </div>
+
+          <div
+            className="apple-focus-ring"
+            style={{
+              background: `conic-gradient(#FF375F ${Math.round(((25 * 60 - focusSeconds) / (25 * 60)) * 360)}deg, rgba(255, 55, 95, 0.18) 0deg)`,
+            }}
+          >
+            <div className="apple-focus-ring-inner">
+              <span style={{ fontSize: '1.65rem', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}>
+                {String(Math.floor(focusSeconds / 60)).padStart(2, '0')}:
+                {String(focusSeconds % 60).padStart(2, '0')}
+              </span>
+              <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
+                {focusRunning ? 'Focusing' : 'Focus'}
+              </span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            style={{ borderRadius: 9999, padding: '8px 18px' }}
+            onClick={() => setFocusRunning((r) => !r)}
+          >
+            {focusRunning ? <Pause size={15} /> : <Play size={15} />}
+            <span>{focusRunning ? 'Pause' : 'Start Focus'}</span>
+          </button>
+        </div>
+      </section>
 
       {/* Customize Widget Toggles */}
       {customizeOpen && (

@@ -27,19 +27,20 @@ const NAV_ITEMS: Array<{
   id: NavTab;
   label: string;
   icon: LucideIcon;
+  color: string;
 }> = [
-  { id: 'today', label: 'Today', icon: Sun },
-  { id: 'plan', label: 'Plan', icon: CheckSquare },
-  { id: 'money', label: 'Money', icon: Wallet },
-  { id: 'library', label: 'Library', icon: BookOpen },
-  { id: 'search', label: 'Search', icon: Search },
+  { id: 'today', label: 'Home', icon: Sun, color: '#0A84FF' },
+  { id: 'plan', label: 'Plan & Tasks', icon: CheckSquare, color: '#30D158' },
+  { id: 'money', label: 'Money', icon: Wallet, color: '#FFD60A' },
+  { id: 'library', label: 'Notes & Docs', icon: BookOpen, color: '#BF5AF2' },
+  { id: 'search', label: 'Search', icon: Search, color: '#FF9F0A' },
 ];
 
 const TAB_TITLES: Record<NavTab, string> = {
-  today: 'Today',
-  plan: 'Plan',
+  today: 'Home',
+  plan: 'Plan & Tasks',
   money: 'Money',
-  library: 'Library',
+  library: 'Notes & Docs',
   search: 'Search',
 };
 
@@ -148,7 +149,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </button>
 
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+          {NAV_ITEMS.map(({ id, label, icon: Icon, color }) => (
             <button
               key={id}
               type="button"
@@ -156,7 +157,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               aria-current={activeTab === id ? 'page' : undefined}
               onClick={() => setActiveTab(id)}
             >
-              <Icon size={18} />
+              <span
+                className="apple-nav-badge"
+                style={{
+                  background: activeTab === id ? color : `${color}22`,
+                  color: activeTab === id ? '#FFFFFF' : color,
+                }}
+              >
+                <Icon size={15} />
+              </span>
               <span>{label}</span>
             </button>
           ))}
@@ -175,6 +184,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         )}
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--border-subtle)', paddingTop: 10 }}>
+          <button type="button" className="nav-item" onClick={() => setReviewReportOpen(true)}>
+            <FileBarChart2 size={17} />
+            <span>Insights</span>
+          </button>
+          <button type="button" className="nav-item" onClick={() => setSettingsOpen(true)}>
+            <Settings size={17} />
+            <span>Settings</span>
+          </button>
           <button type="button" className="nav-item" onClick={cycleTheme}>
             {settings.theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}
             <span style={{ textTransform: 'capitalize' }}>Theme: {settings.theme}</span>
@@ -183,11 +200,27 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <Lock size={17} />
             <span>Lock Vault</span>
           </button>
+          <div style={{ padding: '8px 10px 2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
+            <span>MAX OS</span>
+            <span>v{__APP_VERSION__}</span>
+          </div>
         </div>
       </aside>
 
       {/* Main Column */}
       <div className="shell-main">
+        {needUpdate && (
+          <div className="apple-update-banner no-print" role="status">
+            <span>A new version of MAX is ready to install.</span>
+            <button
+              type="button"
+              className="btn btn-accent btn-sm"
+              onClick={() => updateApp()}
+            >
+              Update &amp; Reload
+            </button>
+          </div>
+        )}
         <header className="topbar no-print">
           <div className="topbar-left">
             <h1 className="topbar-title">{TAB_TITLES[activeTab]}</h1>
