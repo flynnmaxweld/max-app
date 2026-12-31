@@ -27,13 +27,12 @@ const NAV_ITEMS: Array<{
   id: NavTab;
   label: string;
   icon: LucideIcon;
-  color: string;
 }> = [
-  { id: 'today', label: 'Home', icon: Sun, color: '#0A84FF' },
-  { id: 'plan', label: 'Plan & Tasks', icon: CheckSquare, color: '#30D158' },
-  { id: 'money', label: 'Money', icon: Wallet, color: '#FFD60A' },
-  { id: 'library', label: 'Notes & Docs', icon: BookOpen, color: '#BF5AF2' },
-  { id: 'search', label: 'Search', icon: Search, color: '#FF9F0A' },
+  { id: 'today', label: 'Home', icon: Sun },
+  { id: 'plan', label: 'Plan & Tasks', icon: CheckSquare },
+  { id: 'money', label: 'Money', icon: Wallet },
+  { id: 'library', label: 'Notes & Docs', icon: BookOpen },
+  { id: 'search', label: 'Search', icon: Search },
 ];
 
 const TAB_TITLES: Record<NavTab, string> = {
