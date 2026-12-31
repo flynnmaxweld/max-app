@@ -1,4 +1,4 @@
-@import './tokens.css';
+﻿@import './tokens.css';
 
 /* Enhanced Entry Animations */
 @keyframes fade-in-scale {
@@ -1265,78 +1265,72 @@ p {
 
 
 
-/* ── Notion × Apple Warm Monochrome Design System ── */
+/* ── Apple Human Interface Guidelines (iOS / macOS Dark Mode) ── */
 .sidebar {
-  width: 240px;
-  background: #202020;
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  width: var(--sidebar-width);
+  background: rgba(28, 28, 30, 0.82);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-right: 0.5px solid var(--border-subtle);
 }
 
 .topbar {
-  background: rgba(25, 25, 25, 0.92);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 0.5px solid var(--border-subtle);
 }
 
 .page-container {
-  max-width: 860px;
+  max-width: 780px;
   width: 100%;
   margin: 0 auto;
 }
 
-/* Hybrid Buttons: Apple tactile 10px primary/secondary + Notion flat ghost */
+.main-scroll {
+  padding-top: 20px;
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+
+/* iOS Buttons & Controls */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 6px;
   border-radius: 10px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-  transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out), transform 100ms var(--ease-out), opacity 120ms ease;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  transition: transform 100ms var(--ease-out), opacity 120ms ease, background-color 140ms ease;
 }
 
 .btn-primary,
 .btn-accent {
-  background: #EBEBEA;
-  color: #191919;
-  border: 1px solid transparent;
-}
-
-.btn-primary:hover,
-.btn-accent:hover {
-  background: #FFFFFF;
+  background: #0A84FF;
+  color: #FFFFFF;
+  border: none;
 }
 
 .btn-secondary {
-  background: #252525;
-  color: #EBEBEA;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-}
-
-.btn-secondary:hover {
-  background: #2C2C2C;
-  border-color: rgba(255, 255, 255, 0.16);
+  background: #2C2C2E;
+  color: #FFFFFF;
+  border: none;
 }
 
 .btn-ghost,
 .btn-icon {
   background: transparent;
-  color: #9B9A97;
-  border-radius: 6px;
-}
-
-.btn-ghost:hover,
-.btn-icon:hover {
-  background: #2C2C2C;
-  color: #EBEBEA;
+  color: #0A84FF;
+  border-radius: 9999px;
+  min-width: 44px;
+  min-height: 44px;
 }
 
 .btn-danger {
-  background: #2C2C2C;
-  color: #EBEBEA;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 69, 58, 0.16);
+  color: #FF453A;
+  border: none;
 }
 
 .btn:active,
@@ -1344,49 +1338,106 @@ p {
 .nav-item:active,
 .mobile-nav-btn:active,
 .pill-tab:active,
-.chip:active,
 .apple-row:active {
   transform: scale(0.97);
+  opacity: 0.85;
 }
 
-/* Navigation */
+/* macOS Sidebar Items */
 .nav-item {
-  border-radius: 6px;
-  color: #9B9A97;
-  font-weight: 500;
+  border-radius: 8px;
+  color: var(--text-secondary);
   min-height: 36px;
   padding: 6px 10px;
 }
 
-.nav-item:hover {
-  background: #2C2C2C;
-  color: #EBEBEA;
-}
-
 .nav-item.active {
-  background: #2C2C2C;
-  color: #EBEBEA;
+  background: rgba(10, 132, 255, 0.18);
+  color: #0A84FF;
   font-weight: 600;
 }
 
+/* iOS Translucent Tab Bar */
 .mobile-nav {
-  background: rgba(32, 32, 32, 0.94);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(22, 22, 24, 0.82);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border-top: 0.5px solid var(--border-subtle);
 }
 
 .mobile-nav-btn {
-  color: #9B9A97;
+  color: rgba(235, 235, 245, 0.50);
   min-height: 44px;
   min-width: 44px;
 }
 
 .mobile-nav-btn.active {
-  color: #EBEBEA;
+  color: #0A84FF;
 }
 
-/* Notion Soft-Filled Inputs & Selects */
+/* iOS Grouped Inset Cards & Hairline Separators */
+.card,
+.card-subtle {
+  background: #1C1C1E;
+  border: none;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: none;
+}
+
+.list-row {
+  min-height: 44px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--border-subtle);
+  background: transparent;
+}
+
+.list-row:last-child {
+  border-bottom: none;
+}
+
+/* iOS Segmented Control */
+.pill-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  background: rgba(118, 118, 128, 0.24);
+  border-radius: 9px;
+  border: none;
+}
+
+.pill-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 5px 12px;
+  border-radius: 7px;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+
+.pill-tab.active {
+  background: #636366;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.chip {
+  border-radius: 9999px;
+  background: #2C2C2E;
+  color: var(--text-primary);
+  border: none;
+}
+
+.chip.active {
+  background: #0A84FF;
+  color: #FFFFFF;
+}
+
+/* iOS Inputs */
 .input,
 .textarea,
 .select,
@@ -1399,10 +1450,10 @@ input[type='password'],
 input[type='email'],
 textarea,
 select {
-  background: #252525;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  color: #EBEBEA;
+  background: #1C1C1E;
+  border: 0.5px solid var(--border-subtle);
+  border-radius: 10px;
+  color: #FFFFFF;
 }
 
 .input:focus,
@@ -1411,115 +1462,43 @@ select {
 input:focus,
 textarea:focus,
 select:focus {
-  border-color: rgba(235, 235, 234, 0.45);
+  border-color: #0A84FF;
   outline: none;
 }
 
-/* Notion Crisp Rounded-Square Checkboxes (4px radius) */
+/* Apple Reminders Circular Checkboxes */
 .check-btn,
 input[type='checkbox'] {
-  border-radius: 4px;
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 9999px;
+  border: 1.5px solid rgba(235, 235, 245, 0.35);
   background: transparent;
 }
 
 .check-btn.checked,
 input[type='checkbox']:checked {
-  background: #EBEBEA;
-  border-color: #EBEBEA;
-  color: #191919;
+  background: #0A84FF;
+  border-color: #0A84FF;
+  color: #FFFFFF;
 }
 
-/* Notion Hairline Document Blocks & Flat Callouts */
-.card,
-.card-subtle {
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 0;
-  box-shadow: none;
-  padding: 16px 0;
-}
-
-.notice-banner,
-.callout {
-  background: #222222;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 8px;
-  color: #EBEBEA;
-}
-
-.list-row {
-  min-height: 46px;
-  padding: 8px 6px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 6px;
-  background: transparent;
-}
-
-.list-row:hover {
-  background: #222222;
-}
-
-.list-row:last-child {
-  border-bottom: none;
-}
-
-/* Monochrome Segmented Pills & Tags */
-.pill-tabs {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  padding: 3px;
-  background: #202020;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
-}
-
-.pill-tab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 34px;
-  padding: 5px 12px;
-  border-radius: 7px;
-  font-size: 0.84rem;
-  font-weight: 500;
-  color: #9B9A97;
-}
-
-.pill-tab.active,
-.chip.active {
-  background: #EBEBEA;
-  color: #191919;
-  border-color: #EBEBEA;
-  font-weight: 600;
-}
-
-.chip,
-.badge {
-  border-radius: 9999px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  background: rgba(255, 255, 255, 0.07);
-  color: #D4D4D2;
-}
-
-/* Modals, Dropdowns & Vault Gate */
+/* iOS Sheets, Modals & Menus */
 .modal-dialog,
 .vault-card,
 .dropdown-menu {
-  background: #202020;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+  background: rgba(28, 28, 30, 0.94);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
 }
 
-/* Grouped Software Update Row & Banner */
+/* iOS Grouped Settings Software Update Row */
 .apple-group {
-  background: #252525;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 10px;
+  background: #1C1C1E;
+  border-radius: 12px;
   overflow: hidden;
+  border: none;
 }
 
 .apple-row {
@@ -1527,19 +1506,19 @@ input[type='checkbox']:checked {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: 12px 16px;
   min-height: 44px;
 }
 
 .apple-row-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: #343434;
-  color: #EBEBEA;
+  background: #0A84FF;
+  color: #FFFFFF;
   flex-shrink: 0;
 }
 
@@ -1548,34 +1527,26 @@ input[type='checkbox']:checked {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 16px;
-  background: #252525;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.10);
-  color: #EBEBEA;
+  padding: 10px 16px;
+  background: rgba(10, 132, 255, 0.16);
+  border-bottom: 0.5px solid rgba(10, 132, 255, 0.35);
+  color: #FFFFFF;
   font-size: 0.85rem;
 }
 
-.swiss-stat-strip {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  font-size: 0.85rem;
-  color: #9B9A97;
-  font-variant-numeric: tabular-nums;
-}
-
-.swiss-stat-strip strong {
-  color: #EBEBEA;
-  font-weight: 600;
-}
-
-.btn-icon {
-  min-height: 40px;
-  min-width: 40px;
+/* Gate hover effects to precise pointers only (mobile-native) */
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover,
+  .btn-accent:hover {
+    background: #409CFF;
+  }
+  .btn-secondary:hover {
+    background: #3A3A3C;
+  }
+  .nav-item:not(.active):hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #FFFFFF;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1585,45 +1556,5 @@ input[type='checkbox']:checked {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* ── Zen Typography (Bear / iA Writer) + Mobile-Native Polish ── */
-.page-container {
-  max-width: 680px;
-}
-
-.topbar {
-  border-bottom: none;
-  background: rgba(25, 25, 25, 0.88);
-}
-
-.main-scroll {
-  padding-top: 20px;
-  padding-left: max(20px, env(safe-area-inset-left));
-  padding-right: max(20px, env(safe-area-inset-right));
-}
-
-.card,
-.card-subtle,
-.list-row {
-  border-bottom: none;
-}
-
-.card {
-  padding: 20px 0;
-}
-
-.card + .card {
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-/* Mobile-native: gate hover states so touch taps never stick */
-@media (hover: none), (pointer: coarse) {
-  .btn:hover,
-  .btn-icon:hover,
-  .nav-item:hover,
-  .list-row:hover {
-    background: transparent;
   }
 }
