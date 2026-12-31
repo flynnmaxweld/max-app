@@ -255,27 +255,26 @@ export const TodayView: React.FC = () => {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
       {/* Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
         <div>
-          <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', fontWeight: 600 }}>
+          <p style={{ fontSize: '0.82rem', color: 'var(--text-muted)', fontWeight: 500 }}>
             {todayFormatted}
           </p>
-          <h2 style={{ fontSize: '2rem', fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
+          <h2 style={{ fontSize: '1.85rem', fontWeight: 700, letterSpacing: '-0.03em', marginTop: 2 }}>
             {greetingForHour(new Date().getHours())}
           </h2>
-          <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', marginTop: 2 }}>
-            Small steps. Big changes.
-          </p>
         </div>
 
         <button
           type="button"
-          className="btn btn-secondary btn-sm"
+          className="btn-icon"
+          style={{ width: 44, height: 44, borderRadius: 12, background: 'var(--bg-surface)', border: '1px solid var(--border-subtle)' }}
           onClick={() => setCustomizeOpen((v) => !v)}
           aria-expanded={customizeOpen}
+          aria-label="Customize Home widgets"
+          title="Customize Home"
         >
-          <SlidersHorizontal size={15} />
-          Customize Today
+          <SlidersHorizontal size={17} />
         </button>
       </div>
 
