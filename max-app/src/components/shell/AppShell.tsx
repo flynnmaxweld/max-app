@@ -384,7 +384,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </button>
         </div>
 
-        <nav className="sidebar-nav" style={{ marginTop: 8 }}>
+        <nav className="sidebar-nav" style={{ marginTop: 12 }}>
+          <div className="claude-drawer-label" style={{ marginBottom: 4 }}>Workspace</div>
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -412,6 +413,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         )}
 
         <div className="ref-sidebar-footer">
+          <div className="claude-drawer-label" style={{ marginBottom: 2 }}>System</div>
           <button type="button" className="nav-item ref-nav-item" onClick={() => setReviewReportOpen(true)}>
             <FileBarChart2 size={16} strokeWidth={1.5} />
             <span>Insights</span>

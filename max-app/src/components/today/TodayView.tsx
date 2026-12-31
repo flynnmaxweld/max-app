@@ -91,6 +91,15 @@ export const TodayView: React.FC = () => {
     [events],
   );
 
+  const upcomingEvents = useMemo(() => {
+    if (todayEvents.length > 0) return [];
+    const nowMs = Date.now();
+    return events
+      .filter((e) => new Date(e.startInstant).getTime() >= nowMs)
+      .sort((a, b) => a.startInstant.localeCompare(b.startInstant))
+      .slice(0, 2);
+  }, [events, todayEvents.length]);
+
   const currency = settings.defaultCurrency || 'INR';
   const sameCurrency = useMemo(
     () => new Set(accounts.filter((a) => a.currency === currency).map((a) => a.id)),
@@ -282,12 +291,12 @@ export const TodayView: React.FC = () => {
         )}
       </section>
 
-      {/* Grouped Events Card */}
-      {todayEvents.length > 0 && (
-        <section className="arch-card" aria-label="Events today">
-          <span className="arch-card-label">EVENTS</span>
+      {/* Grouped Events Card (today, or next 1–2 upcoming quietly) */}
+      {(todayEvents.length > 0 || upcomingEvents.length > 0) && (
+        <section className="arch-card" aria-label={todayEvents.length > 0 ? 'Events today' : 'Upcoming events'}>
+          <span className="arch-card-label">{todayEvents.length > 0 ? 'EVENTS' : 'UPCOMING'}</span>
           <div className="arch-list">
-            {todayEvents.map((e) => (
+            {(todayEvents.length > 0 ? todayEvents : upcomingEvents).map((e) => (
               <button
                 key={e.id}
                 type="button"
@@ -296,11 +305,17 @@ export const TodayView: React.FC = () => {
               >
                 <span className="arch-dot" aria-hidden="true" />
                 <span className="arch-event-text tabular-nums">
-                  {e.allDay
-                    ? 'All day'
-                    : new Date(e.startInstant).toLocaleTimeString(undefined, {
-                        hour: 'numeric',
-                        minute: '2-digit',
+                  {todayEvents.length > 0
+                    ? e.allDay
+                      ? 'All day'
+                      : new Date(e.startInstant).toLocaleTimeString(undefined, {
+                          hour: 'numeric',
+                          minute: '2-digit',
+                        })
+                    : new Date(e.startInstant).toLocaleDateString(undefined, {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
                       })}{' '}
                   · {e.title}
                 </span>
@@ -311,9 +326,23 @@ export const TodayView: React.FC = () => {
       )}
 
       {/* Grouped Habits Card with 1-tap pills */}
-      {dueHabits.length > 0 && (
-        <section className="arch-card" aria-label="Habits today">
+      <section className="arch-card" aria-label="Habits today">
+        <div className="arch-card-head">
           <span className="arch-card-label">HABITS</span>
+          <button
+            type="button"
+            className="arch-card-hint"
+            style={{ background: 'transparent', border: 'none', padding: '2px 0' }}
+            onClick={() => setActiveTab('plan')}
+          >
+            + Habit
+          </button>
+        </div>
+        {dueHabits.length === 0 ? (
+          <div style={{ fontSize: '0.86rem', color: 'var(--text-muted)' }}>
+            No daily habits yet.
+          </div>
+        ) : (
           <div className="arch-habit-row">
             {dueHabits.map((h) => {
               const done = h.completedDates.includes(today);
@@ -331,8 +360,8 @@ export const TodayView: React.FC = () => {
               );
             })}
           </div>
-        </section>
-      )}
+        )}
+      </section>
     </div>
   );
 };

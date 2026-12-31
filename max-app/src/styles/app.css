@@ -3439,3 +3439,173 @@ input[type='checkbox']:checked {
   color: #D97757;
   background: transparent !important;
 }
+
+/* Unified Direction B Section Headers & Chrome (Plan, Money, Library, Search, Shell) */
+.arch-page-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 4px 2px 2px;
+}
+
+.arch-page-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.arch-page-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 5vw, 2.15rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: #FFFFFF;
+}
+
+.arch-tile-compact {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 92px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: #111111;
+  border: 1px solid #262626;
+  text-align: left;
+}
+
+.arch-tile-num {
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 4vw, 1.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: #FFFFFF;
+}
+
+.arch-tile-num.accent {
+  color: #D97757;
+}
+
+.arch-tile-num.success {
+  color: #5FB576;
+}
+
+.arch-result-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: #D97757;
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+/* Desktop sidebar & mobile drawer Direction B cohesion */
+.ref-sidebar {
+  background: #000000;
+  border-right: 1px solid #1C1C1C;
+}
+
+.ref-nav-item {
+  border-radius: 14px;
+  color: #8E8E8E;
+  border: 1px solid transparent;
+}
+
+.ref-nav-item.active {
+  background: #111111;
+  border-color: #262626;
+  color: #FFFFFF;
+}
+
+.ref-nav-item.active::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #D97757;
+  margin-left: auto;
+}
+
+.claude-drawer {
+  background: #080808;
+  border-right: 1px solid #262626;
+}
+
+.claude-drawer-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7D7D7D;
+}
+
+.claude-drawer-item.active {
+  background: #111111;
+  border: 1px solid #262626;
+}
+
+/* Calendar & Progress Direction B refinement */
+.calendar-cell {
+  background: #111111;
+  border: 1px solid #1F1F1F;
+  border-radius: 10px;
+}
+
+.calendar-cell.today {
+  border-color: #D97757;
+}
+
+.calendar-cell.selected {
+  background: rgba(217, 119, 87, 0.14);
+  border-color: #D97757;
+}
+
+.progress-track {
+  height: 5px;
+  background: #222222;
+}
+
+.progress-fill {
+  background: #D97757;
+}
+
+/* Settings & Modals Direction B matte carbon polish */
+.modal-dialog,
+.settings-dialog {
+  background: #0D0D0D;
+  border: 1px solid #262626;
+  border-radius: 24px;
+}
+
+.settings-card {
+  background: #111111;
+  border: 1px solid #262626;
+  border-radius: 20px;
+}
+
+.settings-header,
+.settings-tablist-wrap,
+.settings-body,
+.settings-footer {
+  background: #0D0D0D;
+}
+
+.settings-tab.active {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+.settings-switch.on {
+  background: #D97757;
+}
+
+.empty-state {
+  background: #0B0B0B;
+  border: 1px dashed #2A2A2A;
+  border-radius: 18px;
+}

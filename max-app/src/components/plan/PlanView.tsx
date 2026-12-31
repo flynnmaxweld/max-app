@@ -421,33 +421,36 @@ export const PlanView: React.FC = () => {
 
   return (
     <div className="ref-page-container">
-      {/* Notion-style clean page header with single view switcher */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-          <h1 className="serif-heading" style={{ fontSize: '1.6rem', fontWeight: 400, lineHeight: 1.15 }}>
-            {section === 'tasks'
-              ? 'Tasks'
-              : section === 'calendar'
-                ? 'Calendar'
-                : section === 'projects'
-                  ? 'Projects'
-                  : section === 'habits'
-                    ? 'Habits'
-                    : 'Goals'}
-          </h1>
-          <select
-            aria-label="Plan section"
-            className="select"
-            style={{ width: 'auto', minHeight: 38, padding: '4px 10px', fontSize: '0.84rem', background: 'var(--bg-surface)' }}
-            value={section}
-            onChange={(e) => setSection(e.target.value as PlanSection)}
-          >
-            <option value="tasks">Tasks</option>
-            <option value="calendar">Calendar</option>
-            <option value="projects">Projects</option>
-            <option value="habits">Habits</option>
-            <option value="goals">Goals</option>
-          </select>
+      {/* Direction B Page Header */}
+      <header className="arch-page-header">
+        <div className="arch-page-header-left">
+          <span className="arch-eyebrow">MAX · PLAN</span>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            <h1 className="arch-page-title">
+              {section === 'tasks'
+                ? 'Tasks'
+                : section === 'calendar'
+                  ? 'Calendar'
+                  : section === 'projects'
+                    ? 'Projects'
+                    : section === 'habits'
+                      ? 'Habits'
+                      : 'Goals'}
+            </h1>
+            <select
+              aria-label="Plan section"
+              className="select"
+              style={{ width: 'auto', minHeight: 36, padding: '4px 10px', fontSize: '0.82rem', background: 'var(--bg-surface)' }}
+              value={section}
+              onChange={(e) => setSection(e.target.value as PlanSection)}
+            >
+              <option value="tasks">Tasks</option>
+              <option value="calendar">Calendar</option>
+              <option value="projects">Projects</option>
+              <option value="habits">Habits</option>
+              <option value="goals">Goals</option>
+            </select>
+          </div>
         </div>
 
         {section === 'tasks' && (
@@ -461,11 +464,26 @@ export const PlanView: React.FC = () => {
             <span>New task</span>
           </button>
         )}
-      </div>
+      </header>
 
       {/* ======================== TASKS ======================== */}
       {section === 'tasks' && (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+          {/* Bento-lite summary tiles */}
+          <div className="arch-tiles">
+            <div className="arch-tile-compact">
+              <span className="arch-card-label">OPEN</span>
+              <span className="arch-tile-num tabular-nums">
+                {tasks.filter((t) => !t.done).length}
+              </span>
+            </div>
+            <div className="arch-tile-compact">
+              <span className="arch-card-label">DUE TODAY</span>
+              <span className="arch-tile-num accent tabular-nums">
+                {tasks.filter((t) => !t.done && t.dueDate && t.dueDate <= today).length}
+              </span>
+            </div>
+          </div>
           {/* Single clean row of filter chips */}
           <div style={{ display: 'flex', gap: 6, overflowX: 'auto', maxWidth: '100%', paddingBottom: 2 }}>
             {(

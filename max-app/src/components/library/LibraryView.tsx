@@ -424,6 +424,15 @@ export const LibraryView: React.FC = () => {
 
   return (
     <div className="ref-page-container">
+      {/* Direction B Page Header */}
+      <header className="arch-page-header">
+        <div className="arch-page-header-left">
+          <span className="arch-eyebrow">MAX · LIBRARY</span>
+          <h1 className="arch-page-title">
+            {tab === 'notes' ? 'Notes' : tab === 'journal' ? 'Journal' : 'Files'}
+          </h1>
+        </div>
+      </header>
       {/* Top Tabs & Markdown Export */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
         <div className="pill-tabs" role="tablist" aria-label="Library sections">

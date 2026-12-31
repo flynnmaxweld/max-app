@@ -185,6 +185,12 @@ export const SearchView: React.FC = () => {
 
   return (
     <div className="ref-page-container">
+      <header className="arch-page-header">
+        <div className="arch-page-header-left">
+          <span className="arch-eyebrow">MAX · SEARCH</span>
+          <h1 className="arch-page-title">Search</h1>
+        </div>
+      </header>
       <section className="card" aria-label="Search everything">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <SearchIcon size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />

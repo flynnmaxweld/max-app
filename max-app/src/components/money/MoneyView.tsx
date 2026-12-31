@@ -605,7 +605,24 @@ export const MoneyView: React.FC = () => {
 
   return (
     <div className="ref-page-container">
-      {/* Header & Actions */}
+      {/* Direction B Page Header */}
+      <header className="arch-page-header">
+        <div className="arch-page-header-left">
+          <span className="arch-eyebrow">MAX · MONEY</span>
+          <h1 className="arch-page-title">Money</h1>
+        </div>
+        <button
+          type="button"
+          className="btn btn-primary btn-sm"
+          style={{ minHeight: 40 }}
+          onClick={() => setLogFormOpen((v) => !v)}
+        >
+          <Plus size={15} strokeWidth={1.75} />
+          <span>{logFormOpen ? 'Close' : 'Add'}</span>
+        </button>
+      </header>
+
+      {/* Sub-tabs */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div className="pill-tabs" role="tablist" aria-label="Money sections">
           {(
