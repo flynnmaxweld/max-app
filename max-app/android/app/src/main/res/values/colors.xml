@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="colorPrimary">#FAF8F4</color>
-    <color name="colorPrimaryDark">#FAF8F4</color>
-    <color name="colorAccent">#C65D3B</color>
-    <color name="statusBarBackground">#FAF8F4</color>
-    <color name="navigationBarBackground">#FAF8F4</color>
+    <color name="colorPrimary">#000000</color>
+    <color name="colorPrimaryDark">#000000</color>
+    <color name="colorAccent">#D97757</color>
+    <color name="statusBarBackground">#000000</color>
+    <color name="navigationBarBackground">#000000</color>
 </resources>

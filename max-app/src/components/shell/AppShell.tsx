@@ -4,7 +4,6 @@ import {
   ArrowUp,
   BookOpen,
   CheckSquare,
-  ChevronRight,
   Command,
   FileBarChart2,
   Menu,
@@ -94,15 +93,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     updateApp,
   } = useApp();
 
-  const [drawerOpen, setDrawerOpen] = useState(false);
-  const [drawerDragX, setDrawerDragX] = useState(0);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [composerValue, setComposerValue] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [captureMode, setCaptureMode] = useState<CaptureMode | null>(null);
   const [captureAccountId, setCaptureAccountId] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const drawerStartRef = useRef<{ x: number; y: number } | null>(null);
-  const drawerDragRef = useRef(0);
 
   // Reset manual capture mode when input clears or tab changes
   useEffect(() => {
@@ -121,34 +117,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     }
   }, [accounts, captureAccountId]);
 
-  // Native touch swipe left on drawer to dismiss reliably on Android/iOS
-  const handleDrawerTouchStart = (e: React.TouchEvent<HTMLElement>) => {
-    const t = e.touches[0];
-    if (!t) return;
-    drawerStartRef.current = { x: t.clientX, y: t.clientY };
-    drawerDragRef.current = 0;
-  };
-
-  const handleDrawerTouchMove = (e: React.TouchEvent<HTMLElement>) => {
-    const t = e.touches[0];
-    const start = drawerStartRef.current;
-    if (!t || !start) return;
-    const dx = t.clientX - start.x;
-    if (dx < 0) {
-      const clamped = Math.max(-260, dx);
-      drawerDragRef.current = clamped;
-      setDrawerDragX(clamped);
-    }
-  };
-
-  const handleDrawerTouchEnd = () => {
-    drawerStartRef.current = null;
-    if (drawerDragRef.current < -64) {
-      setDrawerOpen(false);
-    }
-    drawerDragRef.current = 0;
-    setDrawerDragX(0);
-  };
+  // Close floating tile menu on Escape key
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   const syncDotClass =
     syncStatus === 'Synced'
@@ -432,89 +409,62 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             })}
             <button
               type="button"
-              className={`ref-bottom-nav-btn ${drawerOpen ? 'active' : ''}`}
-              aria-label="Open menu"
-              onClick={() => setDrawerOpen(true)}
+              className={`ref-bottom-nav-btn ${menuOpen ? 'active' : ''}`}
+              aria-label="Toggle menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((v) => !v)}
             >
-              <Menu size={21} strokeWidth={1.5} />
-              <span className="nav-label">Menu</span>
-              {conflicts.length > 0 && <span className="nav-conflict-dot" aria-hidden="true" />}
+              {menuOpen ? <X size={21} strokeWidth={1.6} /> : <Menu size={21} strokeWidth={1.5} />}
+              <span className="nav-label">{menuOpen ? 'Close' : 'Menu'}</span>
+              {!menuOpen && conflicts.length > 0 && <span className="nav-conflict-dot" aria-hidden="true" />}
             </button>
           </nav>
         </div>
 
-        {/* Redesigned Direction B Mobile Drawer */}
-        {drawerOpen && (
-          <div className="claude-drawer-backdrop no-print" onClick={() => setDrawerOpen(false)}>
-            <aside
-              className="arch-drawer"
-              aria-label="Navigation menu"
-              style={{
-                transform: drawerDragX !== 0 ? `translateX(${drawerDragX}px)` : undefined,
-                transition: drawerDragX !== 0 ? 'none' : undefined,
-              }}
-              onClick={(e) => e.stopPropagation()}
-              onTouchStart={handleDrawerTouchStart}
-              onTouchMove={handleDrawerTouchMove}
-              onTouchEnd={handleDrawerTouchEnd}
-              onTouchCancel={handleDrawerTouchEnd}
-            >
-              <div className="arch-drawer-top">
-                <div>
-                  <span className="serif-heading" style={{ fontSize: '1.65rem', lineHeight: 1 }}>MAX</span>
-                  <div className="arch-drawer-ver">v{__APP_VERSION__}</div>
-                </div>
-                <button
-                  type="button"
-                  className="ref-circle-btn"
-                  onClick={() => setDrawerOpen(false)}
-                  aria-label="Close menu"
-                >
-                  <X size={18} strokeWidth={1.5} />
-                </button>
-              </div>
-
-              <div className="arch-drawer-group-label">WORKSPACE</div>
-              <nav className="arch-drawer-card" aria-label="Pages">
+        {/* Floating Blur Tile Pop-up Menu (just the tiles over blurred bg) */}
+        {menuOpen && (
+          <div
+            className="menu-popup-backdrop no-print"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Quick navigation menu"
+            onClick={() => setMenuOpen(false)}
+          >
+            <div className="menu-popup-wrap" onClick={(e) => e.stopPropagation()}>
+              <div className="menu-popup-grid">
                 {NAV_ITEMS.map(({ id, label, icon: Icon }) => {
                   const active = activeTab === id;
                   return (
                     <button
                       key={id}
                       type="button"
-                      className={`arch-drawer-row ${active ? 'active' : ''}`}
+                      className={`menu-popup-tile ${active ? 'active' : ''}`}
                       onClick={() => {
                         setActiveTab(id);
-                        setDrawerOpen(false);
+                        setMenuOpen(false);
                       }}
                     >
-                      <Icon size={18} strokeWidth={1.5} />
+                      <Icon size={22} strokeWidth={1.5} />
                       <span>{label}</span>
-                      {active && <span className="arch-dot arch-drawer-active-dot" aria-hidden="true" />}
                     </button>
                   );
                 })}
-              </nav>
-
-              <div className="arch-drawer-group-label">TOOLS</div>
-              <div className="arch-drawer-card">
                 <button
                   type="button"
-                  className="arch-drawer-row"
+                  className="menu-popup-tile"
                   onClick={() => {
-                    setDrawerOpen(false);
+                    setMenuOpen(false);
                     setReviewReportOpen(true);
                   }}
                 >
-                  <FileBarChart2 size={18} strokeWidth={1.5} />
-                  <span>Insights &amp; Reports</span>
-                  <ChevronRight size={15} strokeWidth={1.5} className="arch-drawer-chev" />
+                  <FileBarChart2 size={22} strokeWidth={1.5} />
+                  <span>Insights</span>
                 </button>
                 <button
                   type="button"
-                  className="arch-drawer-row"
+                  className="menu-popup-tile"
                   onClick={() => {
-                    setDrawerOpen(false);
+                    setMenuOpen(false);
                     if (needUpdate) {
                       updateApp();
                     } else if ('serviceWorker' in navigator) {
@@ -525,43 +475,34 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                     pushToast(needUpdate ? 'Updating…' : 'You are on the latest version.', 'default');
                   }}
                 >
-                  <RefreshCw size={18} strokeWidth={1.5} />
-                  <span>{needUpdate ? 'Update & Reload' : 'Check for updates'}</span>
-                </button>
-              </div>
-
-              {/* Profile & Settings card tucked cleanly at bottom of drawer */}
-              <div className="arch-drawer-profile-card">
-                <button
-                  type="button"
-                  className="arch-drawer-sync-row"
-                  onClick={() => {
-                    if (syncStatus === 'Reconnect') void connectGoogleDrive();
-                    else void syncNow();
-                  }}
-                >
-                  <span className={`sync-dot ${syncDotClass}`} aria-hidden="true" />
-                  <div style={{ minWidth: 0, flex: 1, textAlign: 'left' }}>
-                    <div className="arch-drawer-email">
-                      {settings.googleUserEmail || 'Local device'}
-                    </div>
-                    <div className="arch-drawer-sync-sub">{syncStatus}</div>
-                  </div>
+                  <RefreshCw size={22} strokeWidth={1.5} />
+                  <span>{needUpdate ? 'Update' : 'Updates'}</span>
                 </button>
                 <button
                   type="button"
-                  className="btn btn-primary"
-                  style={{ width: '100%', minHeight: 44 }}
+                  className="menu-popup-tile accent"
                   onClick={() => {
-                    setDrawerOpen(false);
+                    setMenuOpen(false);
                     setSettingsOpen(true);
                   }}
                 >
-                  <Settings size={16} strokeWidth={1.6} />
+                  <Settings size={22} strokeWidth={1.5} />
                   <span>Settings</span>
                 </button>
               </div>
-            </aside>
+
+              <button
+                type="button"
+                className="menu-popup-sync-pill"
+                onClick={() => {
+                  if (syncStatus === 'Reconnect') void connectGoogleDrive();
+                  else void syncNow();
+                }}
+              >
+                <span className={`sync-dot ${syncDotClass}`} aria-hidden="true" />
+                <span>{settings.googleUserEmail || 'Local device'} · {syncStatus}</span>
+              </button>
+            </div>
           </div>
         )}
       </div>

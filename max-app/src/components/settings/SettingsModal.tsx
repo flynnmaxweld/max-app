@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
+import { useSheetSwipeDismiss } from '../../hooks/useSheetSwipeDismiss';
 import { bytesToBase64 } from '../../crypto/vaultCrypto';
 import { VaultRepository } from '../../data/repository';
 import { todayPlainDate } from '../../services/dates';
@@ -271,9 +272,11 @@ export const SettingsModal: React.FC = () => {
   const [restoring, setRestoring] = useState(false);
 
   // Swipe down to dismiss Settings sheet (MUST stay before early return!)
-  const [sheetDragY, setSheetDragY] = useState(0);
-  const sheetStartRef = React.useRef<number | null>(null);
-  const sheetDragRef = React.useRef(0);
+  const { handleRef: settingsHandleRef, sheetRef: settingsSheetRef } = useSheetSwipeDismiss<HTMLDivElement, HTMLDivElement>(
+    settingsOpen,
+    () => setSettingsOpen(false),
+    68,
+  );
 
   if (!settingsOpen) return null;
 
@@ -395,28 +398,6 @@ export const SettingsModal: React.FC = () => {
           ? 'var(--terracotta)'
           : 'var(--text-muted)';
 
-  const handleHeaderTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    const t = e.touches[0];
-    if (!t) return;
-    sheetStartRef.current = t.clientY;
-    sheetDragRef.current = 0;
-  };
-  const handleHeaderTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    const t = e.touches[0];
-    if (!t || sheetStartRef.current === null) return;
-    const dy = t.clientY - sheetStartRef.current;
-    if (dy > 0) {
-      sheetDragRef.current = dy;
-      setSheetDragY(dy);
-    }
-  };
-  const handleHeaderTouchEnd = () => {
-    sheetStartRef.current = null;
-    if (sheetDragRef.current > 84) setSettingsOpen(false);
-    sheetDragRef.current = 0;
-    setSheetDragY(0);
-  };
-
   return (
     <div
       className="modal-backdrop settings-backdrop"
@@ -427,20 +408,8 @@ export const SettingsModal: React.FC = () => {
         if (e.target === e.currentTarget) setSettingsOpen(false);
       }}
     >
-      <div
-        className="modal-dialog modal-lg settings-dialog"
-        style={{
-          transform: sheetDragY > 0 ? `translateY(${sheetDragY}px)` : undefined,
-          transition: sheetDragY > 0 ? 'none' : undefined,
-        }}
-      >
-        <div
-          className="settings-header"
-          onTouchStart={handleHeaderTouchStart}
-          onTouchMove={handleHeaderTouchMove}
-          onTouchEnd={handleHeaderTouchEnd}
-          onTouchCancel={handleHeaderTouchEnd}
-        >
+      <div ref={settingsSheetRef} className="modal-dialog modal-lg settings-dialog">
+        <div ref={settingsHandleRef} className="settings-header">
           <div>
             <span className="arch-eyebrow">MAX · SETTINGS</span>
             <h2 id="settings-modal-title" className="serif-heading settings-title" style={{ marginTop: 2 }}>

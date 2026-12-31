@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, Trash2 } from 'lucide-react';
 
 interface SwipeRowProps {
@@ -10,9 +10,8 @@ interface SwipeRowProps {
 }
 
 /**
- * Reliable mobile-first swipe row using native Touch Events + mouse fallback.
- * Locks horizontal vs vertical after 8px so normal scrolling never triggers a swipe,
- * and Android WebView won't prematurely cancel horizontal drags.
+ * 60fps mobile + desktop swipeable row using native { passive: false } touchmove
+ * listeners and direct DOM transforms so Android WebView/Chrome never drops drags.
  */
 export const SwipeRow: React.FC<SwipeRowProps> = ({
   children,
@@ -21,79 +20,134 @@ export const SwipeRow: React.FC<SwipeRowProps> = ({
   rightLabel = 'Done',
   leftLabel = 'Delete',
 }) => {
-  const [offsetX, setOffsetX] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const startRef = useRef<{ x: number; y: number; locked: 'h' | 'v' | null } | null>(null);
-  const offsetRef = useRef(0);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [reveal, setReveal] = useState<'none' | 'right' | 'left'>('none');
 
-  const begin = (x: number, y: number) => {
-    startRef.current = { x, y, locked: null };
-    offsetRef.current = 0;
-  };
+  // Keep latest callbacks in refs so native listeners stay lightweight
+  const cbRef = useRef({ onSwipeRight, onSwipeLeft });
+  cbRef.current = { onSwipeRight, onSwipeLeft };
 
-  const move = (x: number, y: number, preventDefault?: () => void) => {
-    const start = startRef.current;
-    if (!start) return;
-    const dx = x - start.x;
-    const dy = y - start.y;
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
 
-    if (!start.locked) {
-      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
-      start.locked = Math.abs(dx) >= Math.abs(dy) * 0.9 ? 'h' : 'v';
-    }
-    if (start.locked !== 'h') return;
+    let startX = 0;
+    let startY = 0;
+    let active = false;
+    let locked: 'h' | 'v' | null = null;
+    let currentX = 0;
+    let lastReveal: 'none' | 'right' | 'left' = 'none';
 
-    preventDefault?.();
-    setDragging(true);
-    const clamped = Math.max(onSwipeLeft ? -96 : 0, Math.min(onSwipeRight ? 96 : 0, dx));
-    offsetRef.current = clamped;
-    setOffsetX(clamped);
-  };
+    const updateVisual = (x: number, dragging: boolean) => {
+      el.style.transition = dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)';
+      el.style.transform = x !== 0 ? `translate3d(${x}px, 0, 0)` : '';
+      const nextReveal: 'none' | 'right' | 'left' = x > 8 ? 'right' : x < -8 ? 'left' : 'none';
+      if (nextReveal !== lastReveal) {
+        lastReveal = nextReveal;
+        setReveal(nextReveal);
+      }
+    };
 
-  const end = () => {
-    const start = startRef.current;
-    const finalX = offsetRef.current;
-    startRef.current = null;
-    offsetRef.current = 0;
-    if (start?.locked === 'h') {
-      if (finalX > 56 && onSwipeRight) onSwipeRight();
-      else if (finalX < -56 && onSwipeLeft) onSwipeLeft();
-    }
-    setDragging(false);
-    setOffsetX(0);
-  };
+    const start = (x: number, y: number) => {
+      startX = x;
+      startY = y;
+      active = true;
+      locked = null;
+      currentX = 0;
+    };
+
+    const move = (x: number, y: number, e?: Event) => {
+      if (!active) return;
+      const dx = x - startX;
+      const dy = y - startY;
+
+      if (!locked) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        locked = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+      }
+      if (locked !== 'h') return;
+
+      if (e && e.cancelable) e.preventDefault();
+
+      const minX = cbRef.current.onSwipeLeft ? -104 : 0;
+      const maxX = cbRef.current.onSwipeRight ? 104 : 0;
+      currentX = Math.max(minX, Math.min(maxX, dx));
+      updateVisual(currentX, true);
+    };
+
+    const finish = () => {
+      if (!active) return;
+      const wasH = locked === 'h';
+      const finalX = currentX;
+      active = false;
+      locked = null;
+      currentX = 0;
+      updateVisual(0, false);
+
+      if (wasH) {
+        if (finalX >= 56 && cbRef.current.onSwipeRight) {
+          cbRef.current.onSwipeRight();
+        } else if (finalX <= -56 && cbRef.current.onSwipeLeft) {
+          cbRef.current.onSwipeLeft();
+        }
+      }
+    };
+
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) start(t.clientX, t.clientY);
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) move(t.clientX, t.clientY, e);
+    };
+    const onTouchEnd = () => finish();
+
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button !== 0) return;
+      start(e.clientX, e.clientY);
+      window.addEventListener('mousemove', onMouseMove);
+      window.addEventListener('mouseup', onMouseUp);
+    };
+    const onMouseMove = (e: MouseEvent) => move(e.clientX, e.clientY, e);
+    const onMouseUp = () => {
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+      finish();
+    };
+
+    el.addEventListener('touchstart', onTouchStart, { passive: true });
+    el.addEventListener('touchmove', onTouchMove, { passive: false });
+    el.addEventListener('touchend', onTouchEnd, { passive: true });
+    el.addEventListener('touchcancel', onTouchEnd, { passive: true });
+    el.addEventListener('mousedown', onMouseDown);
+
+    return () => {
+      el.removeEventListener('touchstart', onTouchStart);
+      el.removeEventListener('touchmove', onTouchMove);
+      el.removeEventListener('touchend', onTouchEnd);
+      el.removeEventListener('touchcancel', onTouchEnd);
+      el.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mousemove', onMouseMove);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+  }, []);
 
   return (
     <div className="swipe-row-shell">
-      {offsetX > 6 && (
+      {reveal === 'right' && (
         <div className="swipe-row-bg swipe-row-right" aria-hidden="true">
           <Check size={15} strokeWidth={2.2} />
           <span>{rightLabel}</span>
         </div>
       )}
-      {offsetX < -6 && (
+      {reveal === 'left' && (
         <div className="swipe-row-bg swipe-row-left" aria-hidden="true">
           <span>{leftLabel}</span>
           <Trash2 size={15} strokeWidth={1.8} />
         </div>
       )}
-      <div
-        className="swipe-row-content"
-        style={{
-          transform: offsetX !== 0 ? `translateX(${offsetX}px)` : undefined,
-          transition: dragging ? 'none' : 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-        }}
-        onTouchStart={(e) => {
-          const t = e.touches[0];
-          if (t) begin(t.clientX, t.clientY);
-        }}
-        onTouchMove={(e) => {
-          const t = e.touches[0];
-          if (t) move(t.clientX, t.clientY);
-        }}
-        onTouchEnd={end}
-        onTouchCancel={end}
-      >
+      <div ref={contentRef} className="swipe-row-content">
         {children}
       </div>
     </div>
