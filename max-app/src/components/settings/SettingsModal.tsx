@@ -418,7 +418,7 @@ export const SettingsModal: React.FC = () => {
           <div className="apple-group" style={{ marginBottom: 14 }}>
             <div className="apple-row">
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span className="apple-row-icon" style={{ background: '#0A84FF' }}>
+                <span className="apple-row-icon">
                   <RefreshCw size={16} />
                 </span>
                 <div>

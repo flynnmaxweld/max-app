@@ -262,18 +262,35 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                         : 'Offline-first mode'}
                     </div>
                   </div>
-                  {needUpdate && (
-                    <button
-                      type="button"
-                      className="dropdown-item"
-                      role="menuitem"
-                      onClick={() => updateApp()}
-                      style={{ background: 'var(--terracotta-soft)', color: 'var(--terracotta)' }}
-                    >
-                      <RefreshCw size={15} className="syncing" />
-                      <strong>Update Available!</strong>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    className="dropdown-item"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileMenuOpen(false);
+                      if (needUpdate) {
+                        updateApp();
+                      } else if ('serviceWorker' in navigator) {
+                        void navigator.serviceWorker.getRegistration().then((reg) => {
+                          if (reg) {
+                            void reg.update();
+                          }
+                        });
+                      } else {
+                        window.location.reload();
+                      }
+                    }}
+                    style={
+                      needUpdate
+                        ? { background: 'var(--bg-active)', color: 'var(--text-primary)', fontWeight: 600 }
+                        : undefined
+                    }
+                  >
+                    <RefreshCw size={15} />
+                    <span>
+                      {needUpdate ? 'Update & Reload' : `Check for Updates · v${__APP_VERSION__}`}
+                    </span>
+                  </button>
                   <button
                     type="button"
                     className="dropdown-item"
