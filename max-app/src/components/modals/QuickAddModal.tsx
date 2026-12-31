@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, X } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
 import type { QuickAddKind } from '../../state/appTypes';
 import type { JournalRecord, RecurrenceFreq } from '../../types/domain';
@@ -61,6 +61,7 @@ export const QuickAddModal: React.FC = () => {
 
   const [kind, setKind] = useState<QuickAddKind>('task');
   const [saving, setSaving] = useState(false);
+  const [showMore, setShowMore] = useState(false);
 
   // Task fields
   const [taskTitle, setTaskTitle] = useState('');
@@ -103,6 +104,7 @@ export const QuickAddModal: React.FC = () => {
   useEffect(() => {
     if (!quickAddOpen) return;
     setKind(quickAddInitialKind);
+    setShowMore(false);
     setTaskTitle('');
     setTaskDue(localDateIso(0));
     setTaskInbox(false);
@@ -308,7 +310,10 @@ export const QuickAddModal: React.FC = () => {
                   type="button"
                   className={`pill-tab ${kind === id ? 'active' : ''}`}
                   style={{ flex: 1, padding: '6px 8px' }}
-                  onClick={() => setKind(id)}
+                  onClick={() => {
+                    setKind(id);
+                    setShowMore(false);
+                  }}
                 >
                   {label}
                 </button>
@@ -360,87 +365,91 @@ export const QuickAddModal: React.FC = () => {
                     Inbox (no date)
                   </button>
                 </div>
-                <div className="grid-2">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-task-due">
-                      Due date
-                    </label>
-                    <input
-                      id="qa-task-due"
-                      type="date"
-                      className="input"
-                      disabled={taskInbox}
-                      value={taskDue}
-                      onChange={(e) => setTaskDue(e.target.value)}
-                    />
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-task-priority">
-                      Priority
-                    </label>
-                    <select
-                      id="qa-task-priority"
-                      className="select"
-                      value={taskPriority}
-                      onChange={(e) =>
-                        setTaskPriority(e.target.value as 'low' | 'medium' | 'high')
-                      }
-                    >
-                      <option value="low">Low</option>
-                      <option value="medium">Medium</option>
-                      <option value="high">High</option>
-                    </select>
-                  </div>
-                </div>
-                <div className="grid-3">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-task-rem">
-                      Reminder
-                    </label>
-                    <input
-                      id="qa-task-rem"
-                      type="time"
-                      className="input"
-                      value={taskReminder}
-                      onChange={(e) => setTaskReminder(e.target.value)}
-                    />
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-task-rep">
-                      Repeat
-                    </label>
-                    <select
-                      id="qa-task-rep"
-                      className="select"
-                      value={taskRecurrence}
-                      onChange={(e) => setTaskRecurrence(e.target.value as RecurrenceFreq)}
-                    >
-                      <option value="none">Does not repeat</option>
-                      <option value="daily">Daily</option>
-                      <option value="weekly">Weekly</option>
-                      <option value="monthly">Monthly</option>
-                      <option value="yearly">Yearly</option>
-                    </select>
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-task-proj">
-                      Project
-                    </label>
-                    <select
-                      id="qa-task-proj"
-                      className="select"
-                      value={taskProjectId}
-                      onChange={(e) => setTaskProjectId(e.target.value)}
-                    >
-                      <option value="">None</option>
-                      {projects.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
+                {showMore && (
+                  <>
+                    <div className="grid-2">
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-task-due">
+                          Due date
+                        </label>
+                        <input
+                          id="qa-task-due"
+                          type="date"
+                          className="input"
+                          disabled={taskInbox}
+                          value={taskDue}
+                          onChange={(e) => setTaskDue(e.target.value)}
+                        />
+                      </div>
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-task-priority">
+                          Priority
+                        </label>
+                        <select
+                          id="qa-task-priority"
+                          className="select"
+                          value={taskPriority}
+                          onChange={(e) =>
+                            setTaskPriority(e.target.value as 'low' | 'medium' | 'high')
+                          }
+                        >
+                          <option value="low">Low</option>
+                          <option value="medium">Medium</option>
+                          <option value="high">High</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="grid-3">
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-task-rem">
+                          Reminder
+                        </label>
+                        <input
+                          id="qa-task-rem"
+                          type="time"
+                          className="input"
+                          value={taskReminder}
+                          onChange={(e) => setTaskReminder(e.target.value)}
+                        />
+                      </div>
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-task-rep">
+                          Repeat
+                        </label>
+                        <select
+                          id="qa-task-rep"
+                          className="select"
+                          value={taskRecurrence}
+                          onChange={(e) => setTaskRecurrence(e.target.value as RecurrenceFreq)}
+                        >
+                          <option value="none">Does not repeat</option>
+                          <option value="daily">Daily</option>
+                          <option value="weekly">Weekly</option>
+                          <option value="monthly">Monthly</option>
+                          <option value="yearly">Yearly</option>
+                        </select>
+                      </div>
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-task-proj">
+                          Project
+                        </label>
+                        <select
+                          id="qa-task-proj"
+                          className="select"
+                          value={taskProjectId}
+                          onChange={(e) => setTaskProjectId(e.target.value)}
+                        >
+                          <option value="">None</option>
+                          {projects.map((p) => (
+                            <option key={p.id} value={p.id}>
+                              {p.title}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                  </>
+                )}
               </>
             )}
 
@@ -503,61 +512,75 @@ export const QuickAddModal: React.FC = () => {
                   </div>
                 )}
 
-                <div className="grid-2">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-tx-acc">
-                      {txType === 'transfer' ? 'From account' : 'Account'}
-                    </label>
-                    <select
-                      id="qa-tx-acc"
-                      className="select"
-                      value={txAccountId}
-                      onChange={(e) => setTxAccountId(e.target.value)}
-                    >
-                      {accounts.length === 0 ? (
-                        <option value="">Cash (created automatically)</option>
-                      ) : (
-                        accounts.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {a.name} ({a.currency})
-                          </option>
-                        ))
-                      )}
-                    </select>
-                  </div>
-                  {txType === 'transfer' ? (
+                {showMore && (
+                  <div className="grid-2">
                     <div className="field-group">
-                      <label className="field-label" htmlFor="qa-tx-to-acc">
-                        To account
-                      </label>
-                      <select
-                        id="qa-tx-to-acc"
-                        className="select"
-                        value={txToAccountId}
-                        onChange={(e) => setTxToAccountId(e.target.value)}
-                      >
-                        {accounts.map((a) => (
-                          <option key={a.id} value={a.id}>
-                            {a.name} ({a.currency})
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  ) : (
-                    <div className="field-group">
-                      <label className="field-label" htmlFor="qa-tx-note">
-                        Merchant or note
+                      <label className="field-label" htmlFor="qa-tx-date">
+                        Date
                       </label>
                       <input
-                        id="qa-tx-note"
+                        id="qa-tx-date"
+                        type="date"
                         className="input"
-                        value={txNote}
-                        onChange={(e) => setTxNote(e.target.value)}
-                        placeholder="Optional"
+                        value={txDate}
+                        onChange={(e) => setTxDate(e.target.value)}
                       />
                     </div>
-                  )}
-                </div>
+                    <div className="field-group">
+                      <label className="field-label" htmlFor="qa-tx-acc">
+                        {txType === 'transfer' ? 'From account' : 'Account'}
+                      </label>
+                      <select
+                        id="qa-tx-acc"
+                        className="select"
+                        value={txAccountId}
+                        onChange={(e) => setTxAccountId(e.target.value)}
+                      >
+                        {accounts.length === 0 ? (
+                          <option value="">Cash (created automatically)</option>
+                        ) : (
+                          accounts.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.name} ({a.currency})
+                            </option>
+                          ))
+                        )}
+                      </select>
+                    </div>
+                    {txType === 'transfer' ? (
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-tx-to-acc">
+                          To account
+                        </label>
+                        <select
+                          id="qa-tx-to-acc"
+                          className="select"
+                          value={txToAccountId}
+                          onChange={(e) => setTxToAccountId(e.target.value)}
+                        >
+                          {accounts.map((a) => (
+                            <option key={a.id} value={a.id}>
+                              {a.name} ({a.currency})
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    ) : (
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-tx-note">
+                          Merchant or note
+                        </label>
+                        <input
+                          id="qa-tx-note"
+                          className="input"
+                          value={txNote}
+                          onChange={(e) => setTxNote(e.target.value)}
+                          placeholder="Optional"
+                        />
+                      </div>
+                    )}
+                  </div>
+                )}
               </>
             )}
 
@@ -588,48 +611,50 @@ export const QuickAddModal: React.FC = () => {
                     autoFocus
                   />
                 </div>
-                <div className="grid-2">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-note-tags">
-                      Tags (comma-separated)
+                {showMore && (
+                  <div className="grid-2">
+                    <div className="field-group">
+                      <label className="field-label" htmlFor="qa-note-tags">
+                        Tags (comma-separated)
+                      </label>
+                      <input
+                        id="qa-note-tags"
+                        className="input"
+                        value={noteTags}
+                        onChange={(e) => setNoteTags(e.target.value)}
+                        placeholder="ideas, reading"
+                      />
+                    </div>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 22, fontSize: '0.9rem' }}>
+                      <input
+                        type="checkbox"
+                        checked={notePinned}
+                        onChange={(e) => setNotePinned(e.target.checked)}
+                        style={{ width: 18, height: 18 }}
+                      />
+                      Pin to top of Library
                     </label>
-                    <input
-                      id="qa-note-tags"
-                      className="input"
-                      value={noteTags}
-                      onChange={(e) => setNoteTags(e.target.value)}
-                      placeholder="ideas, reading"
-                    />
                   </div>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 22, fontSize: '0.9rem' }}>
-                    <input
-                      type="checkbox"
-                      checked={notePinned}
-                      onChange={(e) => setNotePinned(e.target.checked)}
-                      style={{ width: 18, height: 18 }}
-                    />
-                    Pin to top of Library
-                  </label>
-                </div>
+                )}
               </>
             )}
 
             {kind === 'event' && (
               <>
-                <div className="field-group">
-                  <label className="field-label" htmlFor="qa-ev-title">
-                    Event title
-                  </label>
-                  <input
-                    id="qa-ev-title"
-                    className="input"
-                    value={eventTitle}
-                    onChange={(e) => setEventTitle(e.target.value)}
-                    placeholder="Dentist appointment, dinner, flight…"
-                    autoFocus
-                  />
-                </div>
                 <div className="grid-2">
+                  <div className="field-group">
+                    <label className="field-label" htmlFor="qa-ev-title">
+                      Event title
+                    </label>
+                    <input
+                      id="qa-ev-title"
+                      className="input"
+                      value={eventTitle}
+                      onChange={(e) => setEventTitle(e.target.value)}
+                      placeholder="Dentist appointment, dinner, flight…"
+                      autoFocus
+                    />
+                  </div>
                   <div className="field-group">
                     <label className="field-label" htmlFor="qa-ev-date">
                       Date
@@ -642,74 +667,78 @@ export const QuickAddModal: React.FC = () => {
                       onChange={(e) => setEventDate(e.target.value)}
                     />
                   </div>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 22, fontSize: '0.9rem' }}>
-                    <input
-                      type="checkbox"
-                      checked={eventAllDay}
-                      onChange={(e) => setEventAllDay(e.target.checked)}
-                      style={{ width: 18, height: 18 }}
-                    />
-                    All day
-                  </label>
                 </div>
-                {!eventAllDay && (
-                  <div className="grid-2">
-                    <div className="field-group">
-                      <label className="field-label" htmlFor="qa-ev-start">
-                        Start
-                      </label>
+                {showMore && (
+                  <>
+                    <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.9rem' }}>
                       <input
-                        id="qa-ev-start"
-                        type="time"
-                        className="input"
-                        value={eventStartTime}
-                        onChange={(e) => setEventStartTime(e.target.value)}
+                        type="checkbox"
+                        checked={eventAllDay}
+                        onChange={(e) => setEventAllDay(e.target.checked)}
+                        style={{ width: 18, height: 18 }}
                       />
+                      All day
+                    </label>
+                    {!eventAllDay && (
+                      <div className="grid-2">
+                        <div className="field-group">
+                          <label className="field-label" htmlFor="qa-ev-start">
+                            Start
+                          </label>
+                          <input
+                            id="qa-ev-start"
+                            type="time"
+                            className="input"
+                            value={eventStartTime}
+                            onChange={(e) => setEventStartTime(e.target.value)}
+                          />
+                        </div>
+                        <div className="field-group">
+                          <label className="field-label" htmlFor="qa-ev-end">
+                            End
+                          </label>
+                          <input
+                            id="qa-ev-end"
+                            type="time"
+                            className="input"
+                            value={eventEndTime}
+                            onChange={(e) => setEventEndTime(e.target.value)}
+                          />
+                        </div>
+                      </div>
+                    )}
+                    <div className="grid-2">
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-ev-loc">
+                          Location
+                        </label>
+                        <input
+                          id="qa-ev-loc"
+                          className="input"
+                          value={eventLocation}
+                          onChange={(e) => setEventLocation(e.target.value)}
+                          placeholder="Optional"
+                        />
+                      </div>
+                      <div className="field-group">
+                        <label className="field-label" htmlFor="qa-ev-rem">
+                          Reminder
+                        </label>
+                        <select
+                          id="qa-ev-rem"
+                          className="select"
+                          value={eventReminderMins}
+                          onChange={(e) => setEventReminderMins(e.target.value)}
+                        >
+                          <option value="none">No reminder</option>
+                          <option value="0">At time of event</option>
+                          <option value="15">15 minutes before</option>
+                          <option value="60">1 hour before</option>
+                        </select>
+                      </div>
                     </div>
-                    <div className="field-group">
-                      <label className="field-label" htmlFor="qa-ev-end">
-                        End
-                      </label>
-                      <input
-                        id="qa-ev-end"
-                        type="time"
-                        className="input"
-                        value={eventEndTime}
-                        onChange={(e) => setEventEndTime(e.target.value)}
-                      />
-                    </div>
-                  </div>
+                  </>
                 )}
-                <div className="grid-2">
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-ev-loc">
-                      Location
-                    </label>
-                    <input
-                      id="qa-ev-loc"
-                      className="input"
-                      value={eventLocation}
-                      onChange={(e) => setEventLocation(e.target.value)}
-                      placeholder="Optional"
-                    />
-                  </div>
-                  <div className="field-group">
-                    <label className="field-label" htmlFor="qa-ev-rem">
-                      Reminder
-                    </label>
-                    <select
-                      id="qa-ev-rem"
-                      className="select"
-                      value={eventReminderMins}
-                      onChange={(e) => setEventReminderMins(e.target.value)}
-                    >
-                      <option value="none">No reminder</option>
-                      <option value="0">At time of event</option>
-                      <option value="15">15 minutes before</option>
-                      <option value="60">1 hour before</option>
-                    </select>
-                  </div>
-                </div>
               </>
             )}
 
@@ -761,6 +790,14 @@ export const QuickAddModal: React.FC = () => {
                 </div>
               </>
             )}
+            <button
+              type="button"
+              className="minimal-more-toggle"
+              onClick={() => setShowMore((v) => !v)}
+            >
+              {showMore ? <ChevronUp size={15} strokeWidth={1.5} /> : <ChevronDown size={15} strokeWidth={1.5} />}
+              <span>{showMore ? 'Fewer options' : 'More options'}</span>
+            </button>
           </div>
 
           <div className="modal-footer">

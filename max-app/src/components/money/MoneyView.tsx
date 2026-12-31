@@ -108,7 +108,9 @@ export const MoneyView: React.FC = () => {
   // Optional exchange rates entered by user for multi-currency totals
   const [exchangeRates, setExchangeRates] = useState<Record<string, string>>({});
 
-  // 3-tap Quick Transaction state
+  // 3-tap Quick Transaction state (collapsed by default for calm Overview)
+  const [logFormOpen, setLogFormOpen] = useState(false);
+  const [smsOpen, setSmsOpen] = useState(false);
   const [alertText, setAlertText] = useState('');
   const [txType, setTxType] = useState<'expense' | 'income' | 'transfer'>('expense');
   const [txAmount, setTxAmount] = useState('');
@@ -534,29 +536,119 @@ export const MoneyView: React.FC = () => {
             </button>
           ))}
         </div>
-
-        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setCsvImportOpen(true)}
-          >
-            <Upload size={15} />
-            <span>Import CSV</span>
-          </button>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={handleExportCsv}
-            disabled={transactions.length === 0}
-          >
-            <Download size={15} />
-            <span>Export CSV</span>
-          </button>
-        </div>
       </div>
 
-      {/* 3-Tap Quick Transaction Form */}
+      {/* Hero Monthly Summary (shown on Overview & Budgets) */}
+      {(subTab === 'overview' || subTab === 'budgets') && (
+        <section className="card" aria-label="Monthly summary">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 12 }}>
+            <div>
+              <h2 className="serif-heading" style={{ fontSize: '1.15rem', color: 'var(--text-secondary)' }}>
+                {formatMonthLabel(selectedMonth)}
+              </h2>
+              <div className="money-hero-stat tabular-nums" style={{ marginTop: 4 }}>
+                {formatMinorAmount(periodSummary.savingsMinor, primaryCurrency, { showSign: true })}
+              </div>
+              <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)', marginTop: 2 }}>
+                Net savings · {primaryCurrency}
+              </p>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                aria-label="Previous month"
+                onClick={() => setSelectedMonth((m) => addMonthsPlain(`${m}-01`, -1).slice(0, 7))}
+              >
+                <ChevronLeft size={15} strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                aria-label="Next month"
+                onClick={() => setSelectedMonth((m) => addMonthsPlain(`${m}-01`, 1).slice(0, 7))}
+              >
+                <ChevronRight size={15} strokeWidth={1.5} />
+              </button>
+              <button
+                type="button"
+                className="btn btn-primary btn-sm"
+                onClick={() => setLogFormOpen((v) => !v)}
+              >
+                <Plus size={15} strokeWidth={1.5} />
+                <span>{logFormOpen ? 'Close' : 'Log'}</span>
+              </button>
+            </div>
+          </div>
+
+          <div className="money-hero-metrics">
+            <div>
+              <div className="money-hero-metric-label">Income</div>
+              <div className="money-hero-metric-val tabular-nums" style={{ color: 'var(--status-success)' }}>
+                {formatMinorAmount(periodSummary.incomeMinor, primaryCurrency)}
+              </div>
+            </div>
+            <div>
+              <div className="money-hero-metric-label">Spent</div>
+              <div className="money-hero-metric-val tabular-nums" style={{ color: 'var(--terracotta)' }}>
+                {formatMinorAmount(periodSummary.expenseMinor, primaryCurrency)}
+              </div>
+            </div>
+            <div>
+              <div className="money-hero-metric-label">Rate</div>
+              <div className="money-hero-metric-val tabular-nums">
+                {periodSummary.savingsRateDisplay}
+              </div>
+            </div>
+          </div>
+
+          {periodSummary.incomeMinor > 0 && (
+            <div className="money-ratio-bar" aria-label="Spending ratio">
+              <div
+                className="money-ratio-fill"
+                style={{
+                  width: `${Math.min(100, Math.round((periodSummary.expenseMinor / periodSummary.incomeMinor) * 100))}%`,
+                }}
+              />
+            </div>
+          )}
+        </section>
+      )}
+
+      {/* Quiet CSV utility row (collapsed on mobile clutter) */}
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: 8 }}>
+        {!(subTab === 'overview' || subTab === 'budgets') && (
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            style={{ marginRight: 'auto' }}
+            onClick={() => setLogFormOpen((v) => !v)}
+          >
+            <Plus size={15} strokeWidth={1.5} />
+            <span>{logFormOpen ? 'Close' : 'Log'}</span>
+          </button>
+        )}
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={() => setCsvImportOpen(true)}
+        >
+          <Upload size={14} strokeWidth={1.5} />
+          <span>Import</span>
+        </button>
+        <button
+          type="button"
+          className="btn btn-ghost btn-sm"
+          onClick={handleExportCsv}
+          disabled={transactions.length === 0}
+        >
+          <Download size={14} strokeWidth={1.5} />
+          <span>Export</span>
+        </button>
+      </div>
+
+      {/* Collapsible 3-Tap Quick Transaction Drawer */}
+      {logFormOpen && (
       <section className="card" aria-label="Quick transaction capture">
         <form onSubmit={handleQuickLogTx} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
@@ -579,11 +671,16 @@ export const MoneyView: React.FC = () => {
                 </button>
               ))}
             </div>
-            <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-              3-tap capture · transfers excluded from income &amp; expenses
-            </span>
+            <button
+              type="button"
+              className="minimal-more-toggle"
+              onClick={() => setSmsOpen((v) => !v)}
+            >
+              <span>{smsOpen ? 'Hide SMS parser' : 'Paste SMS alert'}</span>
+            </button>
           </div>
 
+          {smsOpen && (
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <input
               type="text"
@@ -617,6 +714,7 @@ export const MoneyView: React.FC = () => {
               Auto-fill
             </button>
           </div>
+          )}
 
           <div className="grid-4" style={{ alignItems: 'end' }}>
             <div className="field-group">
@@ -754,73 +852,6 @@ export const MoneyView: React.FC = () => {
           )}
         </form>
       </section>
-
-      {/* Month Switcher + Summary (shown on Overview & Budgets) */}
-      {(subTab === 'overview' || subTab === 'budgets') && (
-        <section className="card" aria-label="Monthly summary">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10, marginBottom: 14 }}>
-            <div>
-              <h2 className="serif-heading" style={{ fontSize: '1.25rem' }}>
-                {formatMonthLabel(selectedMonth)}
-              </h2>
-              <p style={{ fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
-                Calculated in {primaryCurrency} · Transfers &amp; reconciliations excluded
-              </p>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                aria-label="Previous month"
-                onClick={() => setSelectedMonth((m) => addMonthsPlain(`${m}-01`, -1).slice(0, 7))}
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => setSelectedMonth(currentPlainMonth())}
-              >
-                This month
-              </button>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                aria-label="Next month"
-                onClick={() => setSelectedMonth((m) => addMonthsPlain(`${m}-01`, 1).slice(0, 7))}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
-
-          <div className="grid-4">
-            <div className="card-subtle">
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Income</div>
-              <div className="tabular-nums" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--sage)' }}>
-                {formatMinorAmount(periodSummary.incomeMinor, primaryCurrency)}
-              </div>
-            </div>
-            <div className="card-subtle">
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Expenses</div>
-              <div className="tabular-nums" style={{ fontSize: '1.35rem', fontWeight: 700, color: 'var(--terracotta)' }}>
-                {formatMinorAmount(periodSummary.expenseMinor, primaryCurrency)}
-              </div>
-            </div>
-            <div className="card-subtle">
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Savings</div>
-              <div className="tabular-nums" style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-                {formatMinorAmount(periodSummary.savingsMinor, primaryCurrency, { showSign: true })}
-              </div>
-            </div>
-            <div className="card-subtle">
-              <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Savings rate</div>
-              <div className="tabular-nums" style={{ fontSize: '1.35rem', fontWeight: 700 }}>
-                {periodSummary.savingsRateDisplay}
-              </div>
-            </div>
-          </div>
-        </section>
       )}
 
       {/* OVERVIEW TAB */}

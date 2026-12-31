@@ -48,7 +48,14 @@ export const TodayView: React.FC = () => {
     [tasks, today],
   );
 
+  const completedTodayCount = useMemo(
+    () => tasks.filter((t) => t.done && t.dueDate === today).length,
+    [tasks, today],
+  );
+
   const totalOpen = overdueTasks.length + dueTodayTasks.length;
+  const totalTodayAll = dueTodayTasks.length + completedTodayCount;
+  const progressPct = totalTodayAll > 0 ? Math.round((completedTodayCount / totalTodayAll) * 100) : 0;
 
   return (
     <div className="minimal-today">
@@ -73,6 +80,16 @@ export const TodayView: React.FC = () => {
           </span>
           <ChevronRight size={14} strokeWidth={1.5} />
         </button>
+        {totalTodayAll > 0 && (
+          <div className="minimal-progress-row" aria-label={`${progressPct}% of today's tasks complete`}>
+            <div className="minimal-progress-track">
+              <div className="minimal-progress-fill" style={{ width: `${progressPct}%` }} />
+            </div>
+            <span className="minimal-progress-label tabular-nums">
+              {completedTodayCount}/{totalTodayAll} done
+            </span>
+          </div>
+        )}
       </header>
 
       {/* Missed Reminders (only when present) */}

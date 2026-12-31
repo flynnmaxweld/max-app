@@ -242,6 +242,12 @@ export const SettingsModal: React.FC = () => {
 
   const [tab, setTab] = useState<SettingsTab>('sync');
 
+  // Progressive disclosure toggles so every Settings tab fits calmly
+  const [showOauthConfig, setShowOauthConfig] = useState(false);
+  const [showPassphraseForm, setShowPassphraseForm] = useState(false);
+  const [showRotateKey, setShowRotateKey] = useState(false);
+  const [showRestoreForm, setShowRestoreForm] = useState(false);
+
   // Sync tab state
   const [clientIdDraft, setClientIdDraft] = useState(settings.googleClientId);
   const [simRunning, setSimRunning] = useState(false);
@@ -506,27 +512,37 @@ export const SettingsModal: React.FC = () => {
                 )}
 
                 <div className="settings-row settings-row-col">
-                  <div className="settings-row-info">
-                    <label className="settings-row-title" htmlFor="settings-google-client-id">
-                      Google OAuth Web Client ID
-                    </label>
-                    <div className="settings-row-desc">
-                      Uses the narrow <code>drive.file</code> scope only. Web tokens refresh roughly hourly.
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%' }}>
+                    <div className="settings-row-info">
+                      <span className="settings-row-title">Google OAuth Client ID</span>
+                      <div className="settings-row-desc">
+                        {settings.googleClientId ? 'Configured · drive.file scope only' : 'Optional · configure for Drive sync'}
+                      </div>
                     </div>
-                  </div>
-                  <div className="settings-inline-form">
-                    <input
-                      id="settings-google-client-id"
-                      type="text"
-                      className="input mono settings-input"
-                      placeholder="1234567890-abc.apps.googleusercontent.com"
-                      value={clientIdDraft}
-                      onChange={(e) => setClientIdDraft(e.target.value)}
-                    />
-                    <button type="button" className="btn btn-secondary settings-btn" onClick={() => void handleSaveClientId()}>
-                      Save ID
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm settings-btn"
+                      onClick={() => setShowOauthConfig((v) => !v)}
+                    >
+                      {showOauthConfig ? 'Hide' : 'Configure'}
                     </button>
                   </div>
+                  {showOauthConfig && (
+                    <div className="settings-inline-form">
+                      <input
+                        id="settings-google-client-id"
+                        type="text"
+                        aria-label="Google OAuth Web Client ID"
+                        className="input mono settings-input"
+                        placeholder="1234567890-abc.apps.googleusercontent.com"
+                        value={clientIdDraft}
+                        onChange={(e) => setClientIdDraft(e.target.value)}
+                      />
+                      <button type="button" className="btn btn-secondary settings-btn" onClick={() => void handleSaveClientId()}>
+                        Save ID
+                      </button>
+                    </div>
+                  )}
                 </div>
               </section>
 
@@ -593,88 +609,114 @@ export const SettingsModal: React.FC = () => {
               </section>
 
               <section className="settings-card">
-                <form onSubmit={handleChangePassphrase} className="settings-row settings-row-col">
-                  <div className="settings-row-info">
-                    <div className="settings-row-title">Change passphrase</div>
-                    <div className="settings-row-desc">
-                      Re-wraps your vault key locally with a new passphrase (8+ characters).
-                    </div>
-                  </div>
-                  <div className="settings-form-grid">
-                    <label className="field-group">
-                      <span className="field-label">Current passphrase</span>
-                      <input
-                        type="password"
-                        className="input settings-input"
-                        autoComplete="current-password"
-                        placeholder="Current passphrase"
-                        value={currPass}
-                        onChange={(e) => setCurrPass(e.target.value)}
-                      />
-                    </label>
-                    <label className="field-group">
-                      <span className="field-label">New passphrase</span>
-                      <input
-                        type="password"
-                        className="input settings-input"
-                        autoComplete="new-password"
-                        placeholder="8+ characters"
-                        value={newPass}
-                        onChange={(e) => setNewPass(e.target.value)}
-                      />
-                    </label>
-                    <label className="field-group">
-                      <span className="field-label">Confirm new</span>
-                      <input
-                        type="password"
-                        className="input settings-input"
-                        autoComplete="new-password"
-                        placeholder="Repeat passphrase"
-                        value={confirmPass}
-                        onChange={(e) => setConfirmPass(e.target.value)}
-                      />
-                    </label>
-                  </div>
-                  <div className="settings-form-footer">
-                    <button type="submit" className="btn btn-primary settings-btn" disabled={changingPass}>
-                      <Check size={15} />
-                      <span>{changingPass ? 'Updating…' : 'Update passphrase'}</span>
-                    </button>
-                  </div>
-                </form>
-
-                <form onSubmit={handleRotateKey} className="settings-row settings-row-col">
-                  <div className="settings-row-info">
-                    <div className="settings-row-title-line">
-                      <KeyRound size={15} style={{ color: 'var(--terracotta)' }} />
-                      <span className="settings-row-title">Rotate Data Key</span>
-                    </div>
-                    <div className="settings-row-desc">
-                      Generates a new 256-bit key, re-encrypts all records, and issues a fresh recovery key to revoke any lost device.
-                    </div>
-                  </div>
-                  <div className="settings-inline-form">
-                    <input
-                      type="password"
-                      className="input settings-input"
-                      autoComplete="current-password"
-                      placeholder="Current passphrase to confirm"
-                      value={rotatePass}
-                      onChange={(e) => setRotatePass(e.target.value)}
-                    />
-                    <button type="submit" className="btn btn-accent settings-btn" disabled={rotating}>
-                      {rotating ? 'Rotating…' : 'Rotate Key'}
-                    </button>
-                  </div>
-                  {rotatedInfo && (
-                    <div className="notice-banner sage" style={{ flexDirection: 'column', gap: 6, width: '100%' }}>
-                      <strong>New Recovery Key (Epoch {rotatedInfo.keyEpoch}) — save this now:</strong>
-                      <div className="recovery-box" style={{ width: '100%' }}>
-                        {rotatedInfo.recoveryKey}
+                <div className="settings-row settings-row-col">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%' }}>
+                    <div className="settings-row-info">
+                      <div className="settings-row-title">Change passphrase</div>
+                      <div className="settings-row-desc">
+                        Re-wrap your vault key locally with a custom passphrase.
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm settings-btn"
+                      onClick={() => setShowPassphraseForm((v) => !v)}
+                    >
+                      {showPassphraseForm ? 'Hide' : 'Change'}
+                    </button>
+                  </div>
+                  {showPassphraseForm && (
+                    <form onSubmit={handleChangePassphrase} style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
+                      <div className="settings-form-grid">
+                        <label className="field-group">
+                          <span className="field-label">Current passphrase</span>
+                          <input
+                            type="password"
+                            className="input settings-input"
+                            autoComplete="current-password"
+                            placeholder="Current passphrase"
+                            value={currPass}
+                            onChange={(e) => setCurrPass(e.target.value)}
+                          />
+                        </label>
+                        <label className="field-group">
+                          <span className="field-label">New passphrase</span>
+                          <input
+                            type="password"
+                            className="input settings-input"
+                            autoComplete="new-password"
+                            placeholder="8+ characters"
+                            value={newPass}
+                            onChange={(e) => setNewPass(e.target.value)}
+                          />
+                        </label>
+                        <label className="field-group">
+                          <span className="field-label">Confirm new</span>
+                          <input
+                            type="password"
+                            className="input settings-input"
+                            autoComplete="new-password"
+                            placeholder="Repeat passphrase"
+                            value={confirmPass}
+                            onChange={(e) => setConfirmPass(e.target.value)}
+                          />
+                        </label>
+                      </div>
+                      <div className="settings-form-footer">
+                        <button type="submit" className="btn btn-primary settings-btn" disabled={changingPass}>
+                          <Check size={15} />
+                          <span>{changingPass ? 'Updating…' : 'Update passphrase'}</span>
+                        </button>
+                      </div>
+                    </form>
                   )}
-                </form>
+                </div>
+
+                <div className="settings-row settings-row-col">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%' }}>
+                    <div className="settings-row-info">
+                      <div className="settings-row-title-line">
+                        <KeyRound size={15} strokeWidth={1.5} style={{ color: 'var(--terracotta)' }} />
+                        <span className="settings-row-title">Rotate Data Key</span>
+                      </div>
+                      <div className="settings-row-desc">
+                        Re-encrypts all records with a fresh 256-bit key.
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      className="btn btn-secondary btn-sm settings-btn"
+                      onClick={() => setShowRotateKey((v) => !v)}
+                    >
+                      {showRotateKey ? 'Hide' : 'Rotate'}
+                    </button>
+                  </div>
+                  {(showRotateKey || rotatedInfo) && (
+                    <form onSubmit={handleRotateKey} style={{ display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+                      <div className="settings-inline-form">
+                        <input
+                          type="password"
+                          className="input settings-input"
+                          autoComplete="current-password"
+                          placeholder="Current passphrase to confirm"
+                          value={rotatePass}
+                          onChange={(e) => setRotatePass(e.target.value)}
+                        />
+                        <button type="submit" className="btn btn-accent settings-btn" disabled={rotating}>
+                          {rotating ? 'Rotating…' : 'Rotate Key'}
+                        </button>
+                      </div>
+                      {rotatedInfo && (
+                        <div className="notice-banner sage" style={{ flexDirection: 'column', gap: 6, width: '100%' }}>
+                          <strong>New Recovery Key (Epoch {rotatedInfo.keyEpoch}) — save this now:</strong>
+                          <div className="recovery-box" style={{ width: '100%' }}>
+                            {rotatedInfo.recoveryKey}
+                          </div>
+                        </div>
+                      )}
+                    </form>
+                  )}
+                </div>
               </section>
             </div>
           )}
@@ -703,64 +745,77 @@ export const SettingsModal: React.FC = () => {
                   </button>
                 </div>
 
-                <form onSubmit={handleRestoreBackup} className="settings-row settings-row-col">
-                  <div className="settings-row-info">
-                    <div className="settings-row-title">Restore from backup file</div>
-                    <div className="settings-row-desc">
-                      Select an encrypted <code>.json</code> backup and unlock it with its passphrase or recovery key.
+                <div className="settings-row settings-row-col">
+                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12, width: '100%' }}>
+                    <div className="settings-row-info">
+                      <div className="settings-row-title">Restore from backup</div>
+                      <div className="settings-row-desc">
+                        Unlock an encrypted <code>.json</code> backup file.
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="settings-form-grid">
-                    <label className="field-group">
-                      <span className="field-label">Backup file</span>
-                      <label className="settings-file-picker">
-                        <Upload size={15} style={{ flexShrink: 0 }} />
-                        <span className="settings-file-name">{restoreFileName || 'Choose .json file…'}</span>
-                        <input
-                          type="file"
-                          accept=".json,application/json"
-                          style={{ display: 'none' }}
-                          onChange={handleSelectRestoreFile}
-                        />
-                      </label>
-                    </label>
-                    <label className="field-group">
-                      <span className="field-label">Unlock method</span>
-                      <select
-                        aria-label="Restore credential type"
-                        className="select settings-input"
-                        value={restoreMode}
-                        onChange={(e) => setRestoreMode(e.target.value as 'passphrase' | 'recovery')}
-                      >
-                        <option value="passphrase">Passphrase</option>
-                        <option value="recovery">Recovery Key</option>
-                      </select>
-                    </label>
-                    <label className="field-group">
-                      <span className="field-label">
-                        {restoreMode === 'passphrase' ? 'Backup passphrase' : 'Recovery key'}
-                      </span>
-                      <input
-                        type="password"
-                        className="input settings-input"
-                        placeholder={restoreMode === 'passphrase' ? 'Enter passphrase' : 'Enter recovery key'}
-                        value={restoreCred}
-                        onChange={(e) => setRestoreCred(e.target.value)}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="settings-form-footer">
                     <button
-                      type="submit"
-                      className="btn btn-secondary settings-btn"
-                      disabled={restoring || !restoreJson}
+                      type="button"
+                      className="btn btn-secondary btn-sm settings-btn"
+                      onClick={() => setShowRestoreForm((v) => !v)}
                     >
-                      {restoring ? 'Restoring…' : 'Restore backup'}
+                      {showRestoreForm ? 'Hide' : 'Restore'}
                     </button>
                   </div>
-                </form>
+
+                  {showRestoreForm && (
+                    <form onSubmit={handleRestoreBackup} style={{ display: 'flex', flexDirection: 'column', gap: 12, width: '100%' }}>
+                      <div className="settings-form-grid">
+                        <label className="field-group">
+                          <span className="field-label">Backup file</span>
+                          <label className="settings-file-picker">
+                            <Upload size={15} strokeWidth={1.5} style={{ flexShrink: 0 }} />
+                            <span className="settings-file-name">{restoreFileName || 'Choose .json file…'}</span>
+                            <input
+                              type="file"
+                              accept=".json,application/json"
+                              style={{ display: 'none' }}
+                              onChange={handleSelectRestoreFile}
+                            />
+                          </label>
+                        </label>
+                        <label className="field-group">
+                          <span className="field-label">Unlock method</span>
+                          <select
+                            aria-label="Restore credential type"
+                            className="select settings-input"
+                            value={restoreMode}
+                            onChange={(e) => setRestoreMode(e.target.value as 'passphrase' | 'recovery')}
+                          >
+                            <option value="passphrase">Passphrase</option>
+                            <option value="recovery">Recovery Key</option>
+                          </select>
+                        </label>
+                        <label className="field-group">
+                          <span className="field-label">
+                            {restoreMode === 'passphrase' ? 'Backup passphrase' : 'Recovery key'}
+                          </span>
+                          <input
+                            type="password"
+                            className="input settings-input"
+                            placeholder={restoreMode === 'passphrase' ? 'Enter passphrase' : 'Enter recovery key'}
+                            value={restoreCred}
+                            onChange={(e) => setRestoreCred(e.target.value)}
+                          />
+                        </label>
+                      </div>
+
+                      <div className="settings-form-footer">
+                        <button
+                          type="submit"
+                          className="btn btn-secondary settings-btn"
+                          disabled={restoring || !restoreJson}
+                        >
+                          {restoring ? 'Restoring…' : 'Restore backup'}
+                        </button>
+                      </div>
+                    </form>
+                  )}
+                </div>
               </section>
 
               <section className="settings-card">

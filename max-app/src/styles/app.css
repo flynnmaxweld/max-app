@@ -2962,3 +2962,94 @@ input[type='checkbox']:checked {
   font-size: 0.9rem;
   color: var(--text-muted);
 }
+
+/* Warm editorial craft micro-bars & progressive disclosure toggles */
+.minimal-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 280px;
+}
+
+.minimal-progress-track {
+  flex: 1;
+  height: 3px;
+  border-radius: var(--radius-full);
+  background: var(--border-strong);
+  overflow: hidden;
+}
+
+.minimal-progress-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--terracotta);
+  transition: width 260ms var(--ease-out);
+}
+
+.minimal-progress-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.minimal-more-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: flex-start;
+  min-height: 34px;
+  padding: 0 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.minimal-more-toggle:hover {
+  color: var(--text-primary);
+}
+
+.money-hero-stat {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.money-hero-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.money-hero-metric-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.money-hero-metric-val {
+  font-size: 0.98rem;
+  font-weight: 600;
+}
+
+.money-ratio-bar {
+  width: 100%;
+  height: 4px;
+  border-radius: var(--radius-full);
+  background: var(--bg-active);
+  overflow: hidden;
+  margin-top: 14px;
+}
+
+.money-ratio-fill {
+  height: 100%;
+  border-radius: var(--radius-full);
+  background: var(--terracotta);
+  transition: width 280ms var(--ease-out);
+}
