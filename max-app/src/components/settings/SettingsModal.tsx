@@ -400,7 +400,7 @@ export const SettingsModal: React.FC = () => {
     <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
       <div className="modal-dialog modal-lg">
         <div className="modal-header">
-          <h2 id="settings-modal-title" className="serif-heading" style={{ fontSize: '1.25rem' }}>
+          <h2 id="settings-modal-title" style={{ fontSize: '1.25rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
             Settings
           </h2>
           <button
@@ -414,6 +414,47 @@ export const SettingsModal: React.FC = () => {
         </div>
 
         <div className="modal-body">
+          {/* Top iOS Software Update Card — always visible */}
+          <div className="apple-group" style={{ marginBottom: 14 }}>
+            <div className="apple-row">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                <span className="apple-row-icon" style={{ background: '#0A84FF' }}>
+                  <RefreshCw size={16} />
+                </span>
+                <div>
+                  <strong style={{ display: 'block', fontSize: '0.94rem' }}>
+                    Software Update · v{__APP_VERSION__}
+                  </strong>
+                  <span className="muted" style={{ fontSize: '0.8rem' }}>
+                    {needUpdate
+                      ? 'New version ready to install.'
+                      : 'MAX OS is up to date.'}
+                  </span>
+                </div>
+              </div>
+              <button
+                type="button"
+                className={needUpdate ? 'btn btn-accent btn-sm' : 'btn btn-secondary btn-sm'}
+                onClick={() => {
+                  if (needUpdate) {
+                    updateApp();
+                  } else {
+                    pushToast('Checking for latest update…', 'default');
+                    if ('serviceWorker' in navigator) {
+                      void navigator.serviceWorker.getRegistration().then((reg) => {
+                        if (reg) {
+                          void reg.update();
+                        }
+                      });
+                    }
+                  }
+                }}
+              >
+                {needUpdate ? 'Update & Reload' : 'Check Now'}
+              </button>
+            </div>
+          </div>
+
           <div className="pill-tabs" role="tablist" aria-label="Settings sections">
             <button
               type="button"
