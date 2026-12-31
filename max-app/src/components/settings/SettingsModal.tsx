@@ -273,6 +273,7 @@ export const SettingsModal: React.FC = () => {
   // Swipe down to dismiss Settings sheet (MUST stay before early return!)
   const [sheetDragY, setSheetDragY] = useState(0);
   const sheetStartRef = React.useRef<number | null>(null);
+  const sheetDragRef = React.useRef(0);
 
   if (!settingsOpen) return null;
 
@@ -394,17 +395,25 @@ export const SettingsModal: React.FC = () => {
           ? 'var(--terracotta)'
           : 'var(--text-muted)';
 
-  const handleHeaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    sheetStartRef.current = e.clientY;
+  const handleHeaderTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (!t) return;
+    sheetStartRef.current = t.clientY;
+    sheetDragRef.current = 0;
   };
-  const handleHeaderPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (sheetStartRef.current === null) return;
-    const dy = e.clientY - sheetStartRef.current;
-    if (dy > 0) setSheetDragY(dy);
+  const handleHeaderTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (!t || sheetStartRef.current === null) return;
+    const dy = t.clientY - sheetStartRef.current;
+    if (dy > 0) {
+      sheetDragRef.current = dy;
+      setSheetDragY(dy);
+    }
   };
-  const handleHeaderPointerUp = () => {
+  const handleHeaderTouchEnd = () => {
     sheetStartRef.current = null;
-    if (sheetDragY > 90) setSettingsOpen(false);
+    if (sheetDragRef.current > 84) setSettingsOpen(false);
+    sheetDragRef.current = 0;
     setSheetDragY(0);
   };
 
@@ -427,10 +436,10 @@ export const SettingsModal: React.FC = () => {
       >
         <div
           className="settings-header"
-          onPointerDown={handleHeaderPointerDown}
-          onPointerMove={handleHeaderPointerMove}
-          onPointerUp={handleHeaderPointerUp}
-          onPointerCancel={handleHeaderPointerUp}
+          onTouchStart={handleHeaderTouchStart}
+          onTouchMove={handleHeaderTouchMove}
+          onTouchEnd={handleHeaderTouchEnd}
+          onTouchCancel={handleHeaderTouchEnd}
         >
           <div>
             <span className="arch-eyebrow">MAX · SETTINGS</span>

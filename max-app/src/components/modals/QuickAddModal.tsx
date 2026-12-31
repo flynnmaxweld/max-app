@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown, ChevronUp, X } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
 import type { QuickAddKind } from '../../state/appTypes';
@@ -62,6 +62,9 @@ export const QuickAddModal: React.FC = () => {
   const [kind, setKind] = useState<QuickAddKind>('task');
   const [saving, setSaving] = useState(false);
   const [showMore, setShowMore] = useState(false);
+  const [sheetDragY, setSheetDragY] = useState(0);
+  const dragStartYRef = useRef<number | null>(null);
+  const dragYRef = useRef(0);
 
   // Task fields
   const [taskTitle, setTaskTitle] = useState('');
@@ -268,9 +271,33 @@ export const QuickAddModal: React.FC = () => {
     }
   };
 
+  const handleSheetTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (!t) return;
+    dragStartYRef.current = t.clientY;
+    dragYRef.current = 0;
+  };
+  const handleSheetTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const t = e.touches[0];
+    if (!t || dragStartYRef.current === null) return;
+    const dy = t.clientY - dragStartYRef.current;
+    if (dy > 0) {
+      dragYRef.current = dy;
+      setSheetDragY(dy);
+    }
+  };
+  const handleSheetTouchEnd = () => {
+    dragStartYRef.current = null;
+    if (dragYRef.current > 84) {
+      setQuickAddOpen(false);
+    }
+    dragYRef.current = 0;
+    setSheetDragY(0);
+  };
+
   return (
     <div
-      className="modal-backdrop"
+      className="modal-backdrop qa-sheet-backdrop"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-add-title"
@@ -278,8 +305,29 @@ export const QuickAddModal: React.FC = () => {
         if (e.target === e.currentTarget) setQuickAddOpen(false);
       }}
     >
-      <div className="modal-dialog">
-        <div className="modal-header">
+      <div
+        className="modal-dialog qa-half-sheet"
+        style={{
+          transform: sheetDragY > 0 ? `translateY(${sheetDragY}px)` : undefined,
+          transition: sheetDragY > 0 ? 'none' : undefined,
+        }}
+      >
+        <div
+          className="qa-sheet-handle-area"
+          onTouchStart={handleSheetTouchStart}
+          onTouchMove={handleSheetTouchMove}
+          onTouchEnd={handleSheetTouchEnd}
+          onTouchCancel={handleSheetTouchEnd}
+        >
+          <div className="qa-sheet-handle" aria-hidden="true" />
+        </div>
+        <div
+          className="modal-header"
+          onTouchStart={handleSheetTouchStart}
+          onTouchMove={handleSheetTouchMove}
+          onTouchEnd={handleSheetTouchEnd}
+          onTouchCancel={handleSheetTouchEnd}
+        >
           <h2 id="quick-add-title" className="serif-heading" style={{ fontSize: '1.25rem' }}>
             Quick Add
           </h2>
@@ -289,7 +337,7 @@ export const QuickAddModal: React.FC = () => {
             aria-label="Close quick add"
             onClick={() => setQuickAddOpen(false)}
           >
-            <X size={18} />
+            <X size={18} strokeWidth={1.5} />
           </button>
         </div>
 

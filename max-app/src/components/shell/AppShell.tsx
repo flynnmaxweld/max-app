@@ -101,8 +101,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const [captureMode, setCaptureMode] = useState<CaptureMode | null>(null);
   const [captureAccountId, setCaptureAccountId] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
-  const edgeStartRef = useRef<{ x: number; y: number } | null>(null);
   const drawerStartRef = useRef<{ x: number; y: number } | null>(null);
+  const drawerDragRef = useRef(0);
 
   // Reset manual capture mode when input clears or tab changes
   useEffect(() => {
@@ -121,46 +121,32 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     }
   }, [accounts, captureAccountId]);
 
-  // Left-edge swipe right gesture to open the mobile drawer
-  const handleShellPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (drawerOpen || e.pointerType === 'mouse') return;
-    if (e.clientX <= 24) {
-      edgeStartRef.current = { x: e.clientX, y: e.clientY };
-    }
+  // Native touch swipe left on drawer to dismiss reliably on Android/iOS
+  const handleDrawerTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+    const t = e.touches[0];
+    if (!t) return;
+    drawerStartRef.current = { x: t.clientX, y: t.clientY };
+    drawerDragRef.current = 0;
   };
 
-  const handleShellPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const start = edgeStartRef.current;
-    if (!start) return;
-    const dx = e.clientX - start.x;
-    const dy = e.clientY - start.y;
-    if (dx > 52 && Math.abs(dx) > Math.abs(dy) * 1.5) {
-      edgeStartRef.current = null;
-      setDrawerOpen(true);
-    }
-  };
-
-  const handleShellPointerEnd = () => {
-    edgeStartRef.current = null;
-  };
-
-  // Swipe left on drawer to dismiss it
-  const handleDrawerPointerDown = (e: React.PointerEvent<HTMLElement>) => {
-    drawerStartRef.current = { x: e.clientX, y: e.clientY };
-  };
-
-  const handleDrawerPointerMove = (e: React.PointerEvent<HTMLElement>) => {
+  const handleDrawerTouchMove = (e: React.TouchEvent<HTMLElement>) => {
+    const t = e.touches[0];
     const start = drawerStartRef.current;
-    if (!start) return;
-    const dx = e.clientX - start.x;
-    if (dx < 0) setDrawerDragX(Math.max(-220, dx));
+    if (!t || !start) return;
+    const dx = t.clientX - start.x;
+    if (dx < 0) {
+      const clamped = Math.max(-260, dx);
+      drawerDragRef.current = clamped;
+      setDrawerDragX(clamped);
+    }
   };
 
-  const handleDrawerPointerUp = () => {
+  const handleDrawerTouchEnd = () => {
     drawerStartRef.current = null;
-    if (drawerDragX < -72) {
+    if (drawerDragRef.current < -64) {
       setDrawerOpen(false);
     }
+    drawerDragRef.current = 0;
     setDrawerDragX(0);
   };
 
@@ -281,13 +267,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   };
 
   return (
-    <div
-      className="app-shell ref-shell"
-      onPointerDown={handleShellPointerDown}
-      onPointerMove={handleShellPointerMove}
-      onPointerUp={handleShellPointerEnd}
-      onPointerCancel={handleShellPointerEnd}
-    >
+    <div className="app-shell ref-shell">
       {/* Desktop Sidebar */}
       <aside className="sidebar ref-sidebar no-print" aria-label="Primary navigation">
         <div className="sidebar-brand">
@@ -361,31 +341,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </div>
         )}
 
-        {/* Quiet Mobile Header — Hamburger menu only (Profile & Settings moved inside drawer) */}
-        <header className="ref-mobile-header mobile-only-bar no-print">
-          <button
-            type="button"
-            className="ref-circle-btn"
-            onClick={() => setDrawerOpen(true)}
-            aria-label="Open menu"
-          >
-            <Menu size={20} strokeWidth={1.5} />
-          </button>
-
-          {conflicts.length > 0 && (
-            <button
-              type="button"
-              className="badge"
-              onClick={() => setConflictModalOpen(true)}
-              title="Review sync conflicts"
-            >
-              <AlertTriangle size={13} strokeWidth={1.5} />
-              {conflicts.length}
-            </button>
-          )}
-        </header>
-
-        {/* Main Sheet */}
+        {/* True Fullscreen Mobile Experience — no top header bar; Menu lives in bottom thumb nav */}
         <div className="ref-sheet">
           <main className="main-scroll ref-sheet-scroll">
             <div key={activeTab} className="page-container ref-page-container view-enter">{children}</div>
@@ -456,7 +412,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             </form>
           </div>
 
-          {/* Labelled 4-Tab Mobile Navigation */}
+          {/* Labelled 5-Tab Mobile Navigation (Menu moved to bottom thumb zone!) */}
           <nav className="ref-bottom-nav mobile-only-bar no-print" aria-label="Mobile navigation">
             {MOBILE_NAV_ITEMS.map(({ id, label, icon: Icon }) => {
               const active = activeTab === id;
@@ -474,6 +430,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 </button>
               );
             })}
+            <button
+              type="button"
+              className={`ref-bottom-nav-btn ${drawerOpen ? 'active' : ''}`}
+              aria-label="Open menu"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <Menu size={21} strokeWidth={1.5} />
+              <span className="nav-label">Menu</span>
+              {conflicts.length > 0 && <span className="nav-conflict-dot" aria-hidden="true" />}
+            </button>
           </nav>
         </div>
 
@@ -488,10 +454,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 transition: drawerDragX !== 0 ? 'none' : undefined,
               }}
               onClick={(e) => e.stopPropagation()}
-              onPointerDown={handleDrawerPointerDown}
-              onPointerMove={handleDrawerPointerMove}
-              onPointerUp={handleDrawerPointerUp}
-              onPointerCancel={handleDrawerPointerUp}
+              onTouchStart={handleDrawerTouchStart}
+              onTouchMove={handleDrawerTouchMove}
+              onTouchEnd={handleDrawerTouchEnd}
+              onTouchCancel={handleDrawerTouchEnd}
             >
               <div className="arch-drawer-top">
                 <div>
