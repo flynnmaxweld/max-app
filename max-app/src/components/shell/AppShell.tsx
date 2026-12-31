@@ -6,6 +6,7 @@ import {
   Command,
   FileBarChart2,
   Lock,
+  Menu,
   Plus,
   RefreshCw,
   Search,
@@ -13,6 +14,7 @@ import {
   Sun,
   User,
   Wallet,
+  X,
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
@@ -64,6 +66,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   } = useApp();
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -201,14 +204,22 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         )}
         <header className="topbar no-print">
           <div className="topbar-left">
-            <h1 className="topbar-title">{TAB_TITLES[activeTab]}</h1>
+            <button
+              type="button"
+              className="btn-icon claude-circle-btn mobile-only"
+              onClick={() => setDrawerOpen(true)}
+              aria-label="Open menu"
+            >
+              <Menu size={18} />
+            </button>
+            <h1 className="topbar-title desktop-only">{TAB_TITLES[activeTab]}</h1>
           </div>
 
-          <div className="topbar-actions" style={{ gap: 2 }}>
+          <div className="topbar-actions" style={{ gap: 8 }}>
             {syncStatus !== 'Synced' && syncStatus !== 'Saved on device' && (
               <button
                 type="button"
-                className="btn-icon"
+                className="btn-icon claude-circle-btn"
                 onClick={handleSyncPillClick}
                 title={`Sync status: ${syncStatus}`}
                 aria-label={`Sync status: ${syncStatus}`}
@@ -229,26 +240,29 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </button>
             )}
 
-            <button
-              type="button"
-              className="btn-icon"
-              onClick={() => openQuickAdd()}
-              aria-label="Quick Add"
-              title="Quick Add (N)"
-            >
-              <Plus size={19} />
-            </button>
-
-            <div className="menu-anchor" ref={menuRef}>
+            <div className="claude-pill-group">
               <button
                 type="button"
                 className="btn-icon"
-                aria-label="Menu"
-                aria-expanded={profileMenuOpen}
-                onClick={() => setProfileMenuOpen((v) => !v)}
+                onClick={() => setCommandPaletteOpen(true)}
+                aria-label="Search"
+                title="Search (⌘K)"
+                style={{ background: 'transparent', border: 'none', boxShadow: 'none', backdropFilter: 'none' }}
               >
-                <User size={18} />
+                <Search size={18} />
               </button>
+
+              <div className="menu-anchor" ref={menuRef}>
+                <button
+                  type="button"
+                  className="btn-icon"
+                  aria-label="Menu"
+                  aria-expanded={profileMenuOpen}
+                  onClick={() => setProfileMenuOpen((v) => !v)}
+                  style={{ background: 'transparent', border: 'none', boxShadow: 'none', backdropFilter: 'none' }}
+                >
+                  <User size={18} />
+                </button>
 
               {profileMenuOpen && (
                 <div className="dropdown-menu" role="menu">
@@ -329,55 +343,165 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   </button>
                 </div>
               )}
+              </div>
             </div>
           </div>
         </header>
+
+        {/* Claude-style Mobile Slide-Over Drawer */}
+        {drawerOpen && (
+          <div className="claude-drawer-backdrop no-print" onClick={() => setDrawerOpen(false)}>
+            <aside
+              className="claude-drawer"
+              aria-label="Navigation menu"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
+                <span className="serif-heading" style={{ fontSize: '1.75rem', fontWeight: 500 }}>
+                  MAX
+                </span>
+                <button
+                  type="button"
+                  className="btn-icon claude-circle-btn"
+                  onClick={() => setDrawerOpen(false)}
+                  aria-label="Close menu"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+
+              <div className="claude-drawer-label">Workspace</div>
+              <nav style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    className={`claude-drawer-item ${activeTab === id ? 'active' : ''}`}
+                    onClick={() => {
+                      setActiveTab(id);
+                      setDrawerOpen(false);
+                    }}
+                  >
+                    <Icon size={17} style={{ opacity: 0.78 }} />
+                    <span>{label}</span>
+                  </button>
+                ))}
+              </nav>
+
+              <div className="claude-drawer-label" style={{ marginTop: 22 }}>More</div>
+              <button
+                type="button"
+                className="claude-drawer-item"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  setReviewReportOpen(true);
+                }}
+              >
+                <FileBarChart2 size={17} style={{ opacity: 0.78 }} />
+                <span>Insights &amp; Reports</span>
+              </button>
+              <button
+                type="button"
+                className="claude-drawer-item"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  if (needUpdate) {
+                    updateApp();
+                  } else if ('serviceWorker' in navigator) {
+                    void navigator.serviceWorker.getRegistration().then((reg) => {
+                      if (reg) void reg.update();
+                    });
+                  }
+                }}
+              >
+                <RefreshCw size={17} style={{ opacity: 0.78 }} />
+                <span>{needUpdate ? 'Update & Reload' : `Check Updates · v${__APP_VERSION__}`}</span>
+              </button>
+              <button
+                type="button"
+                className="claude-drawer-item"
+                onClick={() => {
+                  setDrawerOpen(false);
+                  lockVault();
+                }}
+              >
+                <Lock size={17} style={{ opacity: 0.78 }} />
+                <span>Lock Vault</span>
+              </button>
+
+              <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16 }}>
+                <button
+                  type="button"
+                  className="btn-icon claude-circle-btn"
+                  aria-label="Settings"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    setSettingsOpen(true);
+                  }}
+                >
+                  <Settings size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="claude-fab-light"
+                  aria-label="Quick Add"
+                  onClick={() => {
+                    setDrawerOpen(false);
+                    openQuickAdd();
+                  }}
+                >
+                  <Plus size={19} />
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
 
         <main className="main-scroll">
           <div className="page-container">{children}</div>
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation (Minimal 4-tab bar) */}
-      <nav className="mobile-nav no-print" aria-label="Mobile navigation">
+      {/* Claude-style Icon-Only Mobile Bottom Bar */}
+      <nav className="mobile-nav claude-bottom-nav no-print" aria-label="Mobile navigation">
         <button
           type="button"
           className={`mobile-nav-btn ${activeTab === 'today' ? 'active' : ''}`}
           aria-current={activeTab === 'today' ? 'page' : undefined}
+          aria-label="Home"
           onClick={() => setActiveTab('today')}
         >
-          <Sun size={19} />
-          <span>Today</span>
+          <Sun size={20} />
         </button>
 
         <button
           type="button"
           className={`mobile-nav-btn ${activeTab === 'plan' ? 'active' : ''}`}
           aria-current={activeTab === 'plan' ? 'page' : undefined}
+          aria-label="Plan & Tasks"
           onClick={() => setActiveTab('plan')}
         >
-          <CheckSquare size={19} />
-          <span>Plan</span>
+          <CheckSquare size={20} />
         </button>
 
         <button
           type="button"
           className={`mobile-nav-btn ${activeTab === 'money' ? 'active' : ''}`}
           aria-current={activeTab === 'money' ? 'page' : undefined}
+          aria-label="Money"
           onClick={() => setActiveTab('money')}
         >
-          <Wallet size={19} />
-          <span>Money</span>
+          <Wallet size={20} />
         </button>
 
         <button
           type="button"
           className={`mobile-nav-btn ${activeTab === 'library' ? 'active' : ''}`}
           aria-current={activeTab === 'library' ? 'page' : undefined}
+          aria-label="Notes & Docs"
           onClick={() => setActiveTab('library')}
         >
-          <BookOpen size={19} />
-          <span>Notes</span>
+          <BookOpen size={20} />
         </button>
       </nav>
 

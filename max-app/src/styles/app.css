@@ -1586,3 +1586,204 @@ input[type='checkbox']:checked {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ── Claude Mobile/Desktop Fusion + Fluid Animations ── */
+@keyframes claude-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+@keyframes claude-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes claude-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+}
+
+.claude-circle-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  background: rgba(42, 41, 37, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: var(--text-primary);
+}
+
+.claude-pill-group {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 9999px;
+  background: rgba(42, 41, 37, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  padding: 0 2px;
+}
+
+.claude-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 12px 14px;
+  animation: claude-rise 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.claude-emblem {
+  color: #D97757;
+  margin-bottom: 10px;
+}
+
+.claude-greeting {
+  font-size: clamp(1.9rem, 5vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.claude-meta-pill {
+  margin-top: 12px;
+  padding: 6px 14px;
+  border-radius: 9999px;
+  background: rgba(42, 41, 37, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.claude-composer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 6px 6px 8px;
+  border-radius: 9999px;
+  background: #22211E;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  margin: 4px 0 8px;
+  animation: claude-rise 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.claude-composer-plus {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.claude-composer-input {
+  flex: 1;
+  min-width: 0;
+  border: none !important;
+  background: transparent !important;
+  color: var(--text-primary);
+  font-size: 0.96rem;
+  padding: 6px 4px;
+  outline: none;
+}
+
+.claude-composer-send {
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #F5F2EB;
+  color: #141413;
+  flex-shrink: 0;
+  transition: transform 100ms ease, opacity 120ms ease;
+}
+
+.claude-composer-send:active {
+  transform: scale(0.92);
+}
+
+/* Claude Slide-Over Drawer */
+.claude-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.56);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 80;
+  animation: claude-fade-in 180ms ease;
+}
+
+.claude-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(300px, 84vw);
+  background: #141413;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  padding: calc(18px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  animation: claude-drawer-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 20px 0 60px rgba(0, 0, 0, 0.65);
+}
+
+.claude-drawer-label {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 6px 8px;
+}
+
+.claude-drawer-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 10px;
+  border-radius: 10px;
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  text-align: left;
+  transition: background-color 140ms ease, transform 100ms ease;
+}
+
+.claude-drawer-item.active {
+  background: #252420;
+  font-weight: 600;
+}
+
+.claude-drawer-item:active {
+  transform: scale(0.98);
+}
+
+.claude-fab-light {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #F5F2EB;
+  color: #141413;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+.claude-bottom-nav .mobile-nav-btn.active {
+  background: rgba(245, 242, 235, 0.12);
+  color: #F5F2EB;
+}

@@ -231,31 +231,57 @@ export const TodayView: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Minimal Zen Header */}
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
-        <div>
-          <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', fontWeight: 500 }}>
-            {todayFormatted}
-          </p>
-          <h2 style={{ fontSize: '1.75rem', fontWeight: 600, letterSpacing: '-0.025em', marginTop: 2 }}>
-            {greetingForHour(new Date().getHours())}
-          </h2>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: 4, fontVariantNumeric: 'tabular-nums' }}>
-            {dueTodayTasks.length + overdueTasks.length} tasks · {habits.filter((h) => h.completedDates.includes(today)).length}/{habits.length} habits · {formatMoneyMinor(monthlyPulse.savings, settings.defaultCurrency)}
-          </p>
+      {/* Claude-Inspired Centered Hero */}
+      <div className="claude-hero">
+        <div className="claude-emblem" aria-hidden="true">
+          <Sparkles size={26} />
         </div>
+        <h2 className="serif-heading claude-greeting">
+          {greetingForHour(new Date().getHours())}
+        </h2>
+        <p className="claude-meta-pill" style={{ fontVariantNumeric: 'tabular-nums' }}>
+          {todayFormatted} · {dueTodayTasks.length + overdueTasks.length} tasks · {habits.filter((h) => h.completedDates.includes(today)).length}/{habits.length} habits
+        </p>
+        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            onClick={() => setCustomizeOpen((v) => !v)}
+            aria-expanded={customizeOpen}
+            aria-label="Customize Home widgets"
+          >
+            <SlidersHorizontal size={14} />
+            <span>Customize</span>
+          </button>
+        </div>
+      </div>
 
+      {/* Claude-Inspired One-Composer Capsule */}
+      <form className="claude-composer" onSubmit={(e) => void handleAddTodayTask(e)}>
         <button
           type="button"
-          className="btn-icon"
-          onClick={() => setCustomizeOpen((v) => !v)}
-          aria-expanded={customizeOpen}
-          aria-label="Customize Home widgets"
-          title="Customize Home"
+          className="claude-composer-plus"
+          aria-label="Open full quick add"
+          onClick={() => openQuickAdd()}
         >
-          <SlidersHorizontal size={17} />
+          <Plus size={18} />
         </button>
-      </div>
+        <input
+          type="text"
+          className="claude-composer-input"
+          placeholder="Add a task for today…"
+          value={inlineTaskTitle}
+          onChange={(e) => setInlineTaskTitle(e.target.value)}
+          aria-label="Add a task for today"
+        />
+        <button
+          type="submit"
+          className="claude-composer-send"
+          aria-label="Add task"
+        >
+          <ChevronRight size={18} />
+        </button>
+      </form>
 
       {/* Customize Widget Toggles */}
       {customizeOpen && (
