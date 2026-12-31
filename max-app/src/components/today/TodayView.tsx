@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { AlertTriangle, Bell, Check, Plus } from 'lucide-react';
+import { Check, Plus, Trash2 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
+import { SwipeRow } from '../common/SwipeRow';
 
 function todayPlainDate(): string {
   const d = new Date();
@@ -38,6 +39,7 @@ export const TodayView: React.FC = () => {
     settings,
     conflicts,
     toggleTaskDone,
+    deleteRecord,
     toggleHabitDate,
     setActiveTab,
     navigateToRecord,
@@ -139,7 +141,6 @@ export const TodayView: React.FC = () => {
       {/* Banners (only when needed) */}
       {missedReminders.length > 0 && (
         <section className="notice-banner warning" aria-label="Missed reminders">
-          <Bell size={16} strokeWidth={1.5} style={{ flexShrink: 0, marginTop: 2 }} />
           <div style={{ flex: 1, minWidth: 0 }}>
             <div style={{ fontWeight: 600, fontSize: '0.85rem' }}>
               {missedReminders.length} missed reminder{missedReminders.length > 1 ? 's' : ''}
@@ -156,7 +157,6 @@ export const TodayView: React.FC = () => {
 
       {conflicts.length > 0 && (
         <section className="notice-banner danger" aria-label="Sync conflicts">
-          <AlertTriangle size={16} strokeWidth={1.5} style={{ flexShrink: 0, marginTop: 2 }} />
           <div style={{ flex: 1 }}>
             <strong>{conflicts.length} sync conflict{conflicts.length > 1 ? 's' : ''}</strong> — both edits kept safely.
           </div>
@@ -264,27 +264,43 @@ export const TodayView: React.FC = () => {
             {allTodayTasks.map((task) => {
               const isOverdue = !task.done && Boolean(task.dueDate && task.dueDate < today);
               return (
-                <div key={task.id} className="arch-task-row">
-                  <button
-                    type="button"
-                    className={`arch-check ${task.done ? 'checked' : ''}`}
-                    aria-label={task.done ? `Reopen ${task.title}` : `Complete ${task.title}`}
-                    aria-pressed={task.done}
-                    onClick={() => void toggleTaskDone(task.id)}
-                  >
-                    {task.done && <Check size={13} strokeWidth={2.5} />}
-                  </button>
-                  <button
-                    type="button"
-                    className={`arch-task-title ${task.done ? 'done' : ''}`}
-                    onClick={() => navigateToRecord(task)}
-                  >
-                    {task.title}
-                  </button>
-                  {isOverdue && (
-                    <span className="arch-task-meta overdue tabular-nums">{task.dueDate}</span>
-                  )}
-                </div>
+                <SwipeRow
+                  key={task.id}
+                  rightLabel={task.done ? 'Reopen' : 'Done'}
+                  onSwipeRight={() => void toggleTaskDone(task.id)}
+                  onSwipeLeft={() => void deleteRecord(task.id)}
+                >
+                  <div className="arch-task-row">
+                    <button
+                      type="button"
+                      className={`arch-check ${task.done ? 'checked' : ''}`}
+                      aria-label={task.done ? `Reopen ${task.title}` : `Complete ${task.title}`}
+                      aria-pressed={task.done}
+                      onClick={() => void toggleTaskDone(task.id)}
+                    >
+                      {task.done && <Check size={13} strokeWidth={2.5} />}
+                    </button>
+                    <button
+                      type="button"
+                      className={`arch-task-title ${task.done ? 'done' : ''}`}
+                      onClick={() => navigateToRecord(task)}
+                    >
+                      {task.title}
+                    </button>
+                    {isOverdue && (
+                      <span className="arch-task-meta overdue tabular-nums">{task.dueDate}</span>
+                    )}
+                    <button
+                      type="button"
+                      className="btn-ghost"
+                      style={{ minWidth: 32, minHeight: 32, padding: 0, opacity: 0.45 }}
+                      aria-label={`Delete ${task.title}`}
+                      onClick={() => void deleteRecord(task.id)}
+                    >
+                      <Trash2 size={14} strokeWidth={1.5} />
+                    </button>
+                  </div>
+                </SwipeRow>
               );
             })}
           </div>

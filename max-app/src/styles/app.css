@@ -3609,3 +3609,202 @@ input[type='checkbox']:checked {
   border: 1px dashed #2A2A2A;
   border-radius: 18px;
 }
+
+/* ==========================================================================
+   Swipe Row Gestures (Task complete / delete with Undo)
+   ========================================================================== */
+
+.swipe-row-shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.swipe-row-bg {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 14px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.swipe-row-right {
+  justify-content: flex-start;
+  background: rgba(217, 119, 87, 0.22);
+  color: #D97757;
+}
+
+.swipe-row-left {
+  justify-content: flex-end;
+  background: rgba(223, 107, 100, 0.22);
+  color: #DF6B64;
+}
+
+.swipe-row-content {
+  position: relative;
+  background: inherit;
+  touch-action: pan-y;
+}
+
+/* ==========================================================================
+   Redesigned Direction B Mobile Hamburger Drawer
+   ========================================================================== */
+
+.arch-drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(308px, 86vw);
+  background: #080808;
+  border-right: 1px solid #262626;
+  padding: calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: claude-drawer-in 240ms var(--ease-out);
+  touch-action: pan-y;
+}
+
+.arch-drawer-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 12px;
+}
+
+.arch-drawer-ver {
+  font-size: 0.72rem;
+  color: #7D7D7D;
+  margin-top: 2px;
+}
+
+.arch-drawer-group-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: #7D7D7D;
+  padding: 8px 6px 2px;
+}
+
+.arch-drawer-card {
+  display: flex;
+  flex-direction: column;
+  background: #111111;
+  border: 1px solid #262626;
+  border-radius: 18px;
+  padding: 4px;
+}
+
+.arch-drawer-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 12px;
+  border-radius: 14px;
+  color: #C4C4C4;
+  font-size: 0.94rem;
+  font-weight: 500;
+  text-align: left;
+  transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+}
+
+.arch-drawer-row.active {
+  background: #1B1B1B;
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+.arch-drawer-row:active {
+  transform: scale(0.98);
+}
+
+.arch-drawer-active-dot {
+  margin-left: auto;
+}
+
+.arch-drawer-chev {
+  margin-left: auto;
+  color: #6E6E6E;
+}
+
+.arch-drawer-profile-card {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 20px;
+  background: #111111;
+  border: 1px solid #262626;
+}
+
+.arch-drawer-sync-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  width: 100%;
+}
+
+.arch-drawer-email {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: #FFFFFF;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-drawer-sync-sub {
+  font-size: 0.74rem;
+  color: #8E8E8E;
+}
+
+/* Non-scrolling 4-column Settings segmented tabs (fits 390px cleanly) */
+.settings-tablist-4 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  overflow: visible !important;
+}
+
+.settings-tablist-4 .settings-tab {
+  min-height: 44px;
+  padding: 0 4px;
+  font-size: 0.76rem;
+  flex-direction: column;
+  gap: 3px;
+  border-radius: 14px;
+  border: 1px solid #262626;
+  background: #111111;
+}
+
+.settings-tablist-4 .settings-tab.active {
+  background: #D97757;
+  border-color: #D97757;
+  color: #000000;
+}
+
+.settings-header {
+  position: relative;
+  cursor: grab;
+  touch-action: none;
+}
+
+.settings-header::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #333333;
+}

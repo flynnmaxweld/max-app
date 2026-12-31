@@ -36,7 +36,7 @@ import type {
   RecurrenceFreq,
   TransactionRecord,
 } from '../../types/domain';
-import { CsvImportModal, type CsvImportRow } from './CsvImportModal';
+import { StatementImportModal } from './StatementImportModal';
 
 type MoneyTab = 'overview' | 'transactions' | 'accounts' | 'budgets' | 'goals';
 
@@ -485,23 +485,6 @@ export const MoneyView: React.FC = () => {
     pushToast(`Logged bill "${bill.merchantOrNote}".`, 'success');
   };
 
-  const handleCsvImport = async (rows: CsvImportRow[]) => {
-    for (const row of rows) {
-      await createRecord('transaction', {
-        txType: row.txType,
-        amountMinor: row.amountMinor,
-        accountId: row.accountId,
-        toAccountId: null,
-        category: row.category,
-        merchantOrNote: row.merchantOrNote,
-        date: row.date,
-        isRecurringBill: false,
-        recurrence: 'none',
-      });
-    }
-    pushToast(`Imported ${rows.length} transaction${rows.length === 1 ? '' : 's'}.`, 'success');
-  };
-
   const handleExportCsv = () => {
     const csv = exportTransactionsToCsv(transactions, accounts);
     triggerDownload(`max-transactions-${today}.csv`, csv, 'text/csv;charset=utf-8');
@@ -605,11 +588,26 @@ export const MoneyView: React.FC = () => {
 
   return (
     <div className="ref-page-container">
-      {/* Direction B Page Header */}
+      {/* Direction B Page Header with ZERO horizontal scrolling dropdown switcher */}
       <header className="arch-page-header">
         <div className="arch-page-header-left">
           <span className="arch-eyebrow">MAX · MONEY</span>
-          <h1 className="arch-page-title">Money</h1>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+            <h1 className="arch-page-title">Money</h1>
+            <select
+              aria-label="Money section"
+              className="select"
+              style={{ width: 'auto', minHeight: 38, padding: '4px 10px', fontSize: '0.84rem', background: 'var(--bg-surface)' }}
+              value={subTab}
+              onChange={(e) => setSubTab(e.target.value as MoneyTab)}
+            >
+              <option value="overview">Overview</option>
+              <option value="transactions">Transactions ({transactions.length})</option>
+              <option value="accounts">Accounts ({accounts.length})</option>
+              <option value="budgets">Budgets &amp; Bills</option>
+              <option value="goals">Savings &amp; Debts</option>
+            </select>
+          </div>
         </div>
         <button
           type="button"
@@ -621,32 +619,6 @@ export const MoneyView: React.FC = () => {
           <span>{logFormOpen ? 'Close' : 'Add'}</span>
         </button>
       </header>
-
-      {/* Sub-tabs */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
-        <div className="pill-tabs" role="tablist" aria-label="Money sections">
-          {(
-            [
-              ['overview', 'Overview'],
-              ['transactions', `Transactions (${transactions.length})`],
-              ['accounts', `Accounts (${accounts.length})`],
-              ['budgets', 'Budgets & Bills'],
-              ['goals', 'Savings & Debts'],
-            ] as Array<[MoneyTab, string]>
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={subTab === id}
-              className={`pill-tab ${subTab === id ? 'active' : ''}`}
-              onClick={() => setSubTab(id)}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
 
       {/* Hero Monthly Summary (shown on Overview & Budgets) */}
       {(subTab === 'overview' || subTab === 'budgets') && (
@@ -1658,14 +1630,10 @@ export const MoneyView: React.FC = () => {
         </div>
       )}
 
-      {/* CSV Import Modal */}
-      <CsvImportModal
+      {/* Universal Local Statement Import Modal (PDF, CSV, TXT) */}
+      <StatementImportModal
         open={csvImportOpen}
-        accounts={accounts}
-        existingTransactions={transactions}
-        defaultAccountId={txAccountId}
         onClose={() => setCsvImportOpen(false)}
-        onImport={handleCsvImport}
       />
     </div>
   );

@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
+import { SwipeRow } from '../common/SwipeRow';
 import { exportEventsToIcs } from '../../services/reminders';
 import type {
   EventRecord,
@@ -525,7 +526,13 @@ export const PlanView: React.FC = () => {
               {filteredTasks.map((task) => {
                 const project = projects.find((p) => p.id === task.projectId);
                 return (
-                  <div key={task.id} className="row-item">
+                  <SwipeRow
+                    key={task.id}
+                    rightLabel={task.done ? 'Reopen' : 'Done'}
+                    onSwipeRight={() => void toggleTaskDone(task.id)}
+                    onSwipeLeft={() => void deleteRecord(task.id)}
+                  >
+                    <div className="row-item">
                     <div className="row-item-main">
                       <button
                         type="button"
@@ -591,6 +598,7 @@ export const PlanView: React.FC = () => {
                       </button>
                     </div>
                   </div>
+                  </SwipeRow>
                 );
               })}
             </div>

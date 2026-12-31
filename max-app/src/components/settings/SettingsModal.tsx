@@ -390,6 +390,24 @@ export const SettingsModal: React.FC = () => {
           ? 'var(--terracotta)'
           : 'var(--text-muted)';
 
+  // Swipe down to dismiss Settings sheet
+  const [sheetDragY, setSheetDragY] = useState(0);
+  const sheetStartRef = React.useRef<number | null>(null);
+
+  const handleHeaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    sheetStartRef.current = e.clientY;
+  };
+  const handleHeaderPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (sheetStartRef.current === null) return;
+    const dy = e.clientY - sheetStartRef.current;
+    if (dy > 0) setSheetDragY(dy);
+  };
+  const handleHeaderPointerUp = () => {
+    sheetStartRef.current = null;
+    if (sheetDragY > 90) setSettingsOpen(false);
+    setSheetDragY(0);
+  };
+
   return (
     <div
       className="modal-backdrop settings-backdrop"
@@ -400,10 +418,23 @@ export const SettingsModal: React.FC = () => {
         if (e.target === e.currentTarget) setSettingsOpen(false);
       }}
     >
-      <div className="modal-dialog modal-lg settings-dialog">
-        <div className="settings-header">
+      <div
+        className="modal-dialog modal-lg settings-dialog"
+        style={{
+          transform: sheetDragY > 0 ? `translateY(${sheetDragY}px)` : undefined,
+          transition: sheetDragY > 0 ? 'none' : undefined,
+        }}
+      >
+        <div
+          className="settings-header"
+          onPointerDown={handleHeaderPointerDown}
+          onPointerMove={handleHeaderPointerMove}
+          onPointerUp={handleHeaderPointerUp}
+          onPointerCancel={handleHeaderPointerUp}
+        >
           <div>
-            <h2 id="settings-modal-title" className="serif-heading settings-title">
+            <span className="arch-eyebrow">MAX · SETTINGS</span>
+            <h2 id="settings-modal-title" className="serif-heading settings-title" style={{ marginTop: 2 }}>
               Settings
             </h2>
           </div>
@@ -413,12 +444,12 @@ export const SettingsModal: React.FC = () => {
             onClick={() => setSettingsOpen(false)}
             aria-label="Close settings"
           >
-            <X size={18} strokeWidth={1.8} />
+            <X size={18} strokeWidth={1.5} />
           </button>
         </div>
 
         <div className="settings-tablist-wrap">
-          <div className="settings-tablist" role="tablist" aria-label="Settings sections">
+          <div className="settings-tablist settings-tablist-4" role="tablist" aria-label="Settings sections">
             <button
               type="button"
               role="tab"
@@ -426,8 +457,8 @@ export const SettingsModal: React.FC = () => {
               className={`settings-tab ${tab === 'sync' ? 'active' : ''}`}
               onClick={() => setTab('sync')}
             >
-              <Cloud size={15} strokeWidth={1.8} />
-              <span>Sync &amp; Drive</span>
+              <Cloud size={15} strokeWidth={1.5} />
+              <span>Sync</span>
             </button>
             <button
               type="button"
@@ -436,7 +467,7 @@ export const SettingsModal: React.FC = () => {
               className={`settings-tab ${tab === 'security' ? 'active' : ''}`}
               onClick={() => setTab('security')}
             >
-              <Shield size={15} strokeWidth={1.8} />
+              <Shield size={15} strokeWidth={1.5} />
               <span>Security</span>
             </button>
             <button
@@ -446,7 +477,7 @@ export const SettingsModal: React.FC = () => {
               className={`settings-tab ${tab === 'backups' ? 'active' : ''}`}
               onClick={() => setTab('backups')}
             >
-              <Download size={15} strokeWidth={1.8} />
+              <Download size={15} strokeWidth={1.5} />
               <span>Backups</span>
             </button>
             <button
@@ -456,8 +487,8 @@ export const SettingsModal: React.FC = () => {
               className={`settings-tab ${tab === 'preferences' ? 'active' : ''}`}
               onClick={() => setTab('preferences')}
             >
-              <Sliders size={15} strokeWidth={1.8} />
-              <span>Preferences</span>
+              <Sliders size={15} strokeWidth={1.5} />
+              <span>Prefs</span>
             </button>
           </div>
         </div>
