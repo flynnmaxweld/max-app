@@ -9,7 +9,6 @@ import {
   Download,
   FileBarChart2,
   KeyRound,
-  Lock,
   Play,
   RefreshCw,
   Shield,
@@ -29,40 +28,11 @@ import {
 import { exportEventsToIcs } from '../../services/reminders';
 import { LocalDriveSimulatorAdapter, SimulatedDriveCloud } from '../../sync/googleDriveAdapter';
 import { SyncEngine } from '../../sync/syncEngine';
-import type { AppSettings, NoteRecord, TaskRecord, ThemeMode } from '../../types/domain';
+import type { NoteRecord, TaskRecord } from '../../types/domain';
 
 type SettingsTab = 'sync' | 'security' | 'backups' | 'preferences';
 
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AUD', 'CAD', 'SGD', 'JPY'];
-
-const THEME_OPTIONS: Array<{
-  id: ThemeMode;
-  label: string;
-  desc: string;
-  bg: string;
-  card: string;
-  accent: string;
-}> = [
-  { id: 'dark', label: 'Classic Sheet', desc: 'Charcoal & terracotta', bg: '#0C0C0C', card: '#202020', accent: '#D97757' },
-  { id: 'quiet', label: 'Quiet', desc: 'Warm minimal matte', bg: '#1A1A18', card: '#232321', accent: '#D97757' },
-  { id: 'ember', label: 'Ember', desc: 'Midnight & amber', bg: '#14141F', card: '#1F1F30', accent: '#FFB86B' },
-  { id: 'hearth', label: 'Hearth', desc: 'Forest slate & gold', bg: '#141C1A', card: '#1F2A27', accent: '#E8B564' },
-  { id: 'indigo-dark', label: 'Indigo Dark', desc: 'OLED black & violet', bg: '#000000', card: '#1C1C1E', accent: '#9D9AFF' },
-  { id: 'indigo-light', label: 'Indigo Light', desc: 'Crisp light & indigo', bg: '#F2F2F7', card: '#FFFFFF', accent: '#4B45C6' },
-  { id: 'mono', label: 'Mono', desc: 'Pure black & white', bg: '#000000', card: '#1A1A1A', accent: '#FFFFFF' },
-  { id: 'system', label: 'System', desc: 'Follows device mode', bg: 'linear-gradient(135deg, #0C0C0C 50%, #F2F2F7 50%)', card: '#2C2C2B', accent: '#D97757' },
-];
-
-const WIDGET_OPTIONS: Array<{
-  id: AppSettings['dashboardWidgets'][number];
-  label: string;
-}> = [
-  { id: 'today-tasks', label: 'Today Tasks, Events & Bills' },
-  { id: 'habits', label: 'Habit Check-ins' },
-  { id: 'journal-prompt', label: 'Daily Journal Prompt' },
-  { id: 'money-pulse', label: 'Monthly Money Pulse' },
-  { id: 'goals', label: 'Active Goals' },
-];
 
 function downloadTextFile(filename: string, content: string, mimeType: string): void {
   const blob = new Blob([content], { type: mimeType });
@@ -262,7 +232,6 @@ export const SettingsModal: React.FC = () => {
     disconnectGoogleDrive,
     changePassphrase,
     rotateDataKey,
-    lockVault,
     exportEncryptedBackupFile,
     importEncryptedBackupFile,
     testNotification,
@@ -404,14 +373,6 @@ export const SettingsModal: React.FC = () => {
     } finally {
       setRestoring(false);
     }
-  };
-
-  const toggleWidget = (widgetId: AppSettings['dashboardWidgets'][number]) => {
-    const exists = settings.dashboardWidgets.includes(widgetId);
-    const next = exists
-      ? settings.dashboardWidgets.filter((w) => w !== widgetId)
-      : [...settings.dashboardWidgets, widgetId];
-    void updateSettings({ dashboardWidgets: next });
   };
 
   const syncDotColor =
@@ -622,39 +583,12 @@ export const SettingsModal: React.FC = () => {
               <section className="settings-card">
                 <div className="settings-row">
                   <div className="settings-row-info">
-                    <div className="settings-row-title">Vault Status</div>
+                    <div className="settings-row-title">Encryption Status</div>
                     <div className="settings-row-desc mono">
                       Epoch {vaultMetadata?.keyEpoch ?? 1} · {deviceId}
                     </div>
                   </div>
-                  <button type="button" className="btn btn-secondary btn-sm settings-btn" onClick={lockVault}>
-                    <Lock size={14} />
-                    <span>Lock now</span>
-                  </button>
-                </div>
-
-                <div className="settings-row">
-                  <div className="settings-row-info">
-                    <label className="settings-row-title" htmlFor="autolock-select">
-                      Auto-lock timer
-                    </label>
-                    <div className="settings-row-desc">
-                      Automatically lock the vault after inactivity.
-                    </div>
-                  </div>
-                  <select
-                    id="autolock-select"
-                    className="select settings-select"
-                    value={settings.autoLockMinutes}
-                    onChange={(e) => void updateSettings({ autoLockMinutes: Number(e.target.value) })}
-                  >
-                    <option value={1}>1 min</option>
-                    <option value={5}>5 min</option>
-                    <option value={15}>15 min</option>
-                    <option value={30}>30 min</option>
-                    <option value={60}>60 min</option>
-                    <option value={0}>Never</option>
-                  </select>
+                  <span className="badge badge-sage">Active</span>
                 </div>
               </section>
 
@@ -916,43 +850,6 @@ export const SettingsModal: React.FC = () => {
           {tab === 'preferences' && (
             <div className="settings-stack">
               <section className="settings-card">
-                <div className="settings-row settings-row-col">
-                  <div className="settings-row-info">
-                    <div className="settings-row-title">Appearance &amp; Theme</div>
-                    <div className="settings-row-desc">
-                      Synced across PC, Android, and iOS.
-                    </div>
-                  </div>
-                  <div className="theme-picker-grid" role="radiogroup" aria-label="Theme">
-                    {THEME_OPTIONS.map((t) => {
-                      const active =
-                        settings.theme === t.id ||
-                        (t.id === 'indigo-light' && settings.theme === 'light');
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          role="radio"
-                          aria-checked={active}
-                          className={`theme-swatch-card ${active ? 'active' : ''}`}
-                          onClick={() => void updateSettings({ theme: t.id })}
-                        >
-                          <div className="theme-swatch-preview" style={{ background: t.bg }}>
-                            <span className="theme-swatch-bar" style={{ background: t.card }} />
-                            <span className="theme-swatch-dot" style={{ background: t.accent }} />
-                          </div>
-                          <div className="theme-swatch-text">
-                            <div className="theme-swatch-label">{t.label}</div>
-                            <div className="theme-swatch-desc">{t.desc}</div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </section>
-
-              <section className="settings-card">
                 <div className="settings-row">
                   <div className="settings-row-info">
                     <label className="settings-row-title" htmlFor="pref-currency">
@@ -993,34 +890,9 @@ export const SettingsModal: React.FC = () => {
                       <span className="settings-switch-thumb" />
                     </button>
                     <button type="button" className="btn btn-secondary btn-sm settings-btn" onClick={() => void testNotification()}>
-                      <Bell size={14} />
+                      <Bell size={14} strokeWidth={1.5} />
                       <span>Test</span>
                     </button>
-                  </div>
-                </div>
-
-                <div className="settings-row settings-row-col">
-                  <div className="settings-row-info">
-                    <div className="settings-row-title">Today Widgets</div>
-                    <div className="settings-row-desc">
-                      Choose what appears on your Today screen.
-                    </div>
-                  </div>
-                  <div className="settings-chip-wrap">
-                    {WIDGET_OPTIONS.map((w) => {
-                      const active = settings.dashboardWidgets.includes(w.id);
-                      return (
-                        <button
-                          key={w.id}
-                          type="button"
-                          className={`chip settings-chip ${active ? 'active' : ''}`}
-                          onClick={() => toggleWidget(w.id)}
-                        >
-                          {active && <Check size={13} />}
-                          <span>{w.label}</span>
-                        </button>
-                      );
-                    })}
                   </div>
                 </div>
               </section>

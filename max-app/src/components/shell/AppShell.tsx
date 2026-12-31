@@ -6,7 +6,6 @@ import {
   CheckSquare,
   Command,
   FileBarChart2,
-  Lock,
   Menu,
   Mic,
   Plus,
@@ -97,7 +96,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     syncNow,
     connectGoogleDrive,
     conflicts,
-    lockVault,
     settings,
     accounts,
     createRecord,
@@ -306,20 +304,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             setReviewReportOpen(true);
           }}
         >
-          <FileBarChart2 size={15} />
+          <FileBarChart2 size={15} strokeWidth={1.5} />
           <span>Weekly &amp; Monthly Report</span>
-        </button>
-        <button
-          type="button"
-          className="dropdown-item"
-          role="menuitem"
-          onClick={() => {
-            setProfileMenuOpen(false);
-            lockVault();
-          }}
-        >
-          <Lock size={15} />
-          <span>Lock Vault</span>
         </button>
       </div>
     );
@@ -354,7 +340,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               aria-current={activeTab === id ? 'page' : undefined}
               onClick={() => setActiveTab(id)}
             >
-              <Icon size={18} strokeWidth={1.8} />
+              <Icon size={17} strokeWidth={1.5} />
               <span>{label}</span>
             </button>
           ))}
@@ -374,16 +360,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
         <div className="ref-sidebar-footer">
           <button type="button" className="nav-item ref-nav-item" onClick={() => setReviewReportOpen(true)}>
-            <FileBarChart2 size={17} strokeWidth={1.8} />
+            <FileBarChart2 size={16} strokeWidth={1.5} />
             <span>Insights</span>
           </button>
           <button type="button" className="nav-item ref-nav-item" onClick={() => setSettingsOpen(true)}>
-            <Settings size={17} strokeWidth={1.8} />
+            <Settings size={16} strokeWidth={1.5} />
             <span>Settings</span>
-          </button>
-          <button type="button" className="nav-item ref-nav-item" onClick={lockVault}>
-            <Lock size={17} strokeWidth={1.8} />
-            <span>Lock Vault</span>
           </button>
           <div className="ref-sidebar-meta">
             <span>{syncStatus}</span>
@@ -411,7 +393,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             onClick={() => setDrawerOpen(true)}
             aria-label="Menu"
           >
-            <Menu size={22} strokeWidth={1.8} />
+            <Menu size={20} strokeWidth={1.5} />
           </button>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -447,7 +429,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 aria-expanded={profileMenuOpen}
                 onClick={() => setProfileMenuOpen((v) => !v)}
               >
-                <User size={22} strokeWidth={1.8} />
+                <User size={20} strokeWidth={1.5} />
               </button>
               {renderProfileDropdown()}
             </div>
@@ -470,7 +452,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 title="More options"
                 onClick={() => openQuickAdd(TAB_QUICK_ADD_KIND[activeTab])}
               >
-                <Plus size={22} strokeWidth={1.8} />
+                <Plus size={20} strokeWidth={1.5} />
               </button>
 
               <input
@@ -490,7 +472,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 title="Voice input"
                 onClick={handleVoiceInput}
               >
-                <Mic size={20} strokeWidth={1.8} />
+                <Mic size={18} strokeWidth={1.5} />
               </button>
 
               <button
@@ -499,7 +481,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                 aria-label="Save"
                 disabled={submitting}
               >
-                <ArrowUp size={20} strokeWidth={2} />
+                <ArrowUp size={18} strokeWidth={1.75} />
               </button>
             </form>
           </div>
@@ -517,7 +499,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   aria-current={active ? 'page' : undefined}
                   onClick={() => setActiveTab(id)}
                 >
-                  <Icon size={23} strokeWidth={1.8} />
+                  <Icon size={21} strokeWidth={1.5} />
                 </button>
               );
             })}
@@ -590,19 +572,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   }
                 }}
               >
-                <RefreshCw size={18} strokeWidth={1.8} style={{ opacity: 0.8 }} />
+                <RefreshCw size={17} strokeWidth={1.5} style={{ opacity: 0.8 }} />
                 <span>{needUpdate ? 'Update & Reload' : `Check Updates · v${__APP_VERSION__}`}</span>
-              </button>
-              <button
-                type="button"
-                className="claude-drawer-item"
-                onClick={() => {
-                  setDrawerOpen(false);
-                  lockVault();
-                }}
-              >
-                <Lock size={18} strokeWidth={1.8} style={{ opacity: 0.8 }} />
-                <span>Lock Vault</span>
               </button>
 
               <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16 }}>

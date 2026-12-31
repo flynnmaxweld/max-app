@@ -37,7 +37,6 @@ import type {
   RecordKind,
   SyncStatus,
   TaskRecord,
-  ThemeMode,
   TransactionRecord,
   VaultMetadata,
 } from '../types/domain';
@@ -69,56 +68,6 @@ function generateRecordId(kind: RecordKind): string {
       ? globalThis.crypto.randomUUID()
       : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
   return `${kind.slice(0, 3)}-${uid}`;
-}
-
-const THEME_CHROME_COLORS: Record<Exclude<ThemeMode, 'system'>, { bg: string; isLight: boolean }> = {
-  dark: { bg: '#0C0C0C', isLight: false },
-  quiet: { bg: '#1A1A18', isLight: false },
-  ember: { bg: '#14141F', isLight: false },
-  hearth: { bg: '#141C1A', isLight: false },
-  'indigo-dark': { bg: '#000000', isLight: false },
-  'indigo-light': { bg: '#F2F2F7', isLight: true },
-  light: { bg: '#F2F2F7', isLight: true },
-  mono: { bg: '#000000', isLight: false },
-};
-
-function resolveThemeMode(mode: ThemeMode): Exclude<ThemeMode, 'system'> {
-  if (mode === 'system') {
-    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
-      return 'indigo-light';
-    }
-    return 'dark';
-  }
-  if (mode === 'light') return 'indigo-light';
-  return mode;
-}
-
-function applyThemeToDocument(mode: ThemeMode): void {
-  if (typeof document === 'undefined') return;
-  const resolved = resolveThemeMode(mode);
-  const chrome = THEME_CHROME_COLORS[resolved] ?? THEME_CHROME_COLORS.dark;
-  const root = document.documentElement;
-  root.setAttribute('data-theme', resolved);
-  root.style.colorScheme = chrome.isLight ? 'light' : 'dark';
-
-  const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
-  if (metas.length > 0) {
-    metas.forEach((meta) => {
-      meta.setAttribute('content', chrome.bg);
-    });
-  } else {
-    const meta = document.createElement('meta');
-    meta.name = 'theme-color';
-    meta.content = chrome.bg;
-    document.head.appendChild(meta);
-  }
-
-  if (Capacitor.isNativePlatform()) {
-    void StatusBar.setStyle({
-      style: chrome.isLight ? Style.Light : Style.Dark,
-    }).catch(() => {});
-    void StatusBar.setBackgroundColor({ color: chrome.bg }).catch(() => {});
-  }
 }
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -268,15 +217,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, [repo, refreshFromRepo]);
 
-  // Apply theme whenever settings.theme or system preference changes
+  // Always use the single warm editorial dark theme
   useEffect(() => {
-    applyThemeToDocument(settings.theme);
-    if (settings.theme !== 'system' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const onChange = () => applyThemeToDocument('system');
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, [settings.theme]);
+    document.documentElement.setAttribute('data-theme', 'dark');
+    document.documentElement.style.colorScheme = 'dark';
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
+      meta.setAttribute('content', '#0C0C0C');
+    });
+    if (Capacitor.isNativePlatform()) {
+      void StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
+      void StatusBar.setBackgroundColor({ color: '#0C0C0C' }).catch(() => {});
+    }
+  }, []);
 
   const lockVault = useCallback(() => {
     if (syncDebounceRef.current) {
@@ -309,32 +261,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
   }, [repo, searchIndex]);
 
-  // Auto-lock inactivity timer
-  useEffect(() => {
-    if (vaultStatus !== 'unlocked' || settings.autoLockMinutes <= 0) return;
-
-    const resetTimer = () => {
-      if (inactivityTimerRef.current) {
-        clearTimeout(inactivityTimerRef.current);
-      }
-      inactivityTimerRef.current = setTimeout(() => {
-        lockVault();
-        pushToast('Vault locked after inactivity.', 'default');
-      }, settings.autoLockMinutes * 60_000);
-    };
-
-    resetTimer();
-    const events: Array<keyof WindowEventMap> = ['pointerdown', 'keydown', 'touchstart'];
-    for (const ev of events) {
-      window.addEventListener(ev, resetTimer, { passive: true });
-    }
-    return () => {
-      if (inactivityTimerRef.current) clearTimeout(inactivityTimerRef.current);
-      for (const ev of events) {
-        window.removeEventListener(ev, resetTimer);
-      }
-    };
-  }, [vaultStatus, settings.autoLockMinutes, lockVault, pushToast]);
+  // Auto-lock disabled for seamless zero-lock daily access
+  void inactivityTimerRef;
 
   const syncNow = useCallback(async () => {
     if (!repo.isUnlocked()) return;
