@@ -440,7 +440,7 @@ export const PlanView: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="ref-page-container">
       {/* Section Tabs */}
       <div className="pill-tabs" role="tablist" aria-label="Plan sections">
         {(

@@ -47,11 +47,12 @@
 
   --border-sheet: #2A2A29;
   --border-composer: #373736;
-  --border-subtle: #30302F;
-  --border-strong: #3E3E3C;
+  --border-subtle: #2A2A29;
+  --border-strong: #373736;
   --border-focus: #D97757;
   --glass-rim: inset 0 1px 0 rgba(240, 238, 231, 0.04);
 
+  --accent: #D97757;
   --sage: #D97757;
   --sage-hover: #E3886A;
   --sage-soft: rgba(217, 119, 87, 0.14);
@@ -74,11 +75,12 @@
   --backdrop-scrim: rgba(0, 0, 0, 0.65);
 
   --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-xl: 28px;
+  --radius-sm: 12px;
+  --radius-md: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 32px;
   --radius-full: 9999px;
+  --touch-target: 44px;
 
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 120ms;
