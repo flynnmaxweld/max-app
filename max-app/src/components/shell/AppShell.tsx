@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowUp,
   BookOpen,
   CheckSquare,
   Command,
   FileBarChart2,
   Lock,
   Menu,
+  Mic,
   Plus,
   RefreshCw,
   Search,
@@ -18,7 +20,11 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
+import { todayPlainDate } from '../../services/dates';
+import { parseBankAlertText, DEFAULT_AUTO_CATEGORY_RULES } from '../../services/smsParser';
+import { parseAmountToMinor } from '../../services/money';
 import type { NavTab } from '../../types/domain';
+import type { QuickAddKind } from '../../state/appTypes';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -36,13 +42,47 @@ const NAV_ITEMS: Array<{
   { id: 'search', label: 'Search', icon: Search },
 ];
 
-const TAB_TITLES: Record<NavTab, string> = {
-  today: 'Today',
-  plan: 'Tasks',
-  money: 'Money',
-  library: 'Journal',
-  search: 'Search',
+const MOBILE_NAV_ITEMS: Array<{
+  id: NavTab;
+  label: string;
+  icon: LucideIcon;
+}> = [
+  { id: 'today', label: 'Today', icon: Sun },
+  { id: 'plan', label: 'Tasks', icon: CheckSquare },
+  { id: 'money', label: 'Money', icon: Wallet },
+  { id: 'library', label: 'Journal', icon: BookOpen },
+];
+
+const TAB_PLACEHOLDERS: Record<NavTab, string> = {
+  today: 'Add a task',
+  plan: 'Add a task',
+  money: 'Log an expense',
+  library: 'Write a thought',
+  search: 'Search vault',
 };
+
+const TAB_QUICK_ADD_KIND: Record<NavTab, QuickAddKind> = {
+  today: 'task',
+  plan: 'task',
+  money: 'transaction',
+  library: 'journal',
+  search: 'note',
+};
+
+function escapeHtml(text: string): string {
+  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+
+interface SpeechRecognitionInstance {
+  lang: string;
+  interimResults: boolean;
+  maxAlternatives: number;
+  start: () => void;
+  stop: () => void;
+  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+}
 
 export const AppShell: React.FC<AppShellProps> = ({ children }) => {
   const {
@@ -59,6 +99,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     conflicts,
     lockVault,
     settings,
+    accounts,
+    createRecord,
+    pushToast,
     toasts,
     dismissToast,
     needUpdate,
@@ -67,7 +110,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [composerValue, setComposerValue] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+  const [listening, setListening] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const handleOutsideClick = (e: MouseEvent) => {
@@ -96,61 +143,218 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           ? 'reconnect'
           : '';
 
+  const handleComposerSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const text = composerValue.trim();
+    if (!text) {
+      openQuickAdd(TAB_QUICK_ADD_KIND[activeTab]);
+      return;
+    }
+    if (submitting) return;
+
+    setSubmitting(true);
+    try {
+      const today = todayPlainDate();
+
+      if (activeTab === 'money') {
+        const parsed = parseBankAlertText(text, DEFAULT_AUTO_CATEGORY_RULES);
+        const fallbackMinor = parseAmountToMinor(text);
+        const amountMinor = parsed?.amountMinor ?? fallbackMinor;
+        const primaryAccountId = accounts[0]?.id ?? '';
+
+        if (amountMinor > 0 && primaryAccountId) {
+          await createRecord('transaction', {
+            txType: parsed?.txType ?? 'expense',
+            amountMinor,
+            category: parsed?.category || 'Other',
+            accountId: primaryAccountId,
+            toAccountId: null,
+            date: parsed?.date || today,
+            merchantOrNote: parsed?.merchant || text,
+            isRecurringBill: false,
+            recurrence: 'none',
+          });
+          setComposerValue('');
+          pushToast('Transaction logged.', 'success');
+        } else {
+          openQuickAdd('transaction');
+        }
+      } else if (activeTab === 'library') {
+        await createRecord('journal', {
+          date: today,
+          prompt: '',
+          mood: null,
+          contentHtml: text
+            .split('\n')
+            .map((line) => `<p>${escapeHtml(line)}</p>`)
+            .join(''),
+          contentText: text,
+          yjsUpdateB64: null,
+        });
+        setComposerValue('');
+        pushToast('Journal note saved.', 'success');
+      } else if (activeTab === 'search') {
+        setCommandPaletteOpen(true);
+      } else {
+        await createRecord('task', {
+          title: text,
+          notes: '',
+          done: false,
+          inbox: false,
+          dueDate: today,
+          priority: 'medium',
+          subtasks: [],
+          recurrence: 'none',
+          projectId: null,
+          reminderTime: null,
+        });
+        setComposerValue('');
+        pushToast('Task added for today.', 'success');
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleVoiceInput = () => {
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecognitionInstance;
+      webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+    if (!SpeechRec) {
+      inputRef.current?.focus();
+      pushToast('Voice input is not supported on this device browser.', 'warning');
+      return;
+    }
+    try {
+      const rec = new SpeechRec();
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      setListening(true);
+      rec.onresult = (ev) => {
+        const transcript = ev.results?.[0]?.[0]?.transcript;
+        if (transcript) {
+          setComposerValue((prev) => (prev ? `${prev} ${transcript}` : transcript));
+        }
+      };
+      rec.onerror = () => setListening(false);
+      rec.onend = () => setListening(false);
+      rec.start();
+    } catch {
+      setListening(false);
+    }
+  };
+
+  const renderProfileDropdown = () =>
+    profileMenuOpen && (
+      <div className="dropdown-menu" role="menu">
+        <div style={{ padding: '6px 10px 8px', borderBottom: '1px solid var(--border-subtle)', marginBottom: 4 }}>
+          <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)' }}>
+            {settings.googleUserEmail || 'Local encrypted vault'}
+          </div>
+          <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
+            {settings.lastSyncAt
+              ? `Last synced ${new Date(settings.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+              : 'Offline-first mode'}
+          </div>
+        </div>
+        <button
+          type="button"
+          className="dropdown-item"
+          role="menuitem"
+          onClick={() => {
+            setProfileMenuOpen(false);
+            if (needUpdate) {
+              updateApp();
+            } else if ('serviceWorker' in navigator) {
+              void navigator.serviceWorker.getRegistration().then((reg) => {
+                if (reg) void reg.update();
+              });
+            } else {
+              window.location.reload();
+            }
+          }}
+          style={
+            needUpdate
+              ? { background: 'var(--bg-active)', color: 'var(--text-primary)', fontWeight: 600 }
+              : undefined
+          }
+        >
+          <RefreshCw size={15} />
+          <span>{needUpdate ? 'Update & Reload' : `Check for Updates · v${__APP_VERSION__}`}</span>
+        </button>
+        <button
+          type="button"
+          className="dropdown-item"
+          role="menuitem"
+          onClick={() => {
+            setProfileMenuOpen(false);
+            setSettingsOpen(true);
+          }}
+        >
+          <Settings size={15} />
+          <span>Settings</span>
+        </button>
+        <button
+          type="button"
+          className="dropdown-item"
+          role="menuitem"
+          onClick={() => {
+            setProfileMenuOpen(false);
+            setReviewReportOpen(true);
+          }}
+        >
+          <FileBarChart2 size={15} />
+          <span>Weekly &amp; Monthly Report</span>
+        </button>
+        <button
+          type="button"
+          className="dropdown-item"
+          role="menuitem"
+          onClick={() => {
+            setProfileMenuOpen(false);
+            lockVault();
+          }}
+        >
+          <Lock size={15} />
+          <span>Lock Vault</span>
+        </button>
+      </div>
+    );
+
   return (
-    <div className="app-shell">
-      {/* Desktop Sidebar */}
-      <aside className="sidebar no-print" aria-label="Primary navigation">
+    <div className="app-shell ref-shell">
+      {/* Desktop Sidebar (#0C0C0C) */}
+      <aside className="sidebar ref-sidebar no-print" aria-label="Primary navigation">
         <div className="sidebar-brand">
           <div className="sidebar-logo">
-            <div className="vault-mark" style={{ width: 30, height: 30, fontSize: '1rem', borderRadius: 8 }}>
-              M
-            </div>
-            <span>MAX</span>
+            <span className="serif-heading" style={{ fontSize: '1.5rem', fontWeight: 400, letterSpacing: '-0.01em' }}>
+              MAX
+            </span>
           </div>
           <button
             type="button"
-            className="btn-icon"
-            title="Command palette (Ctrl/Cmd+K)"
+            className="ref-circle-btn-sm"
+            title="Search (Ctrl/Cmd+K)"
             aria-label="Open command palette"
             onClick={() => setCommandPaletteOpen(true)}
           >
-            <Command size={16} />
+            <Command size={15} />
           </button>
         </div>
 
-        <button
-          type="button"
-          className="btn btn-accent"
-          style={{ width: '100%', justifyContent: 'space-between' }}
-          onClick={() => openQuickAdd()}
-        >
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <Plus size={17} />
-            Quick Add
-          </span>
-          <span
-            style={{
-              fontSize: '0.75rem',
-              opacity: 0.85,
-              padding: '1px 6px',
-              borderRadius: 4,
-              background: 'rgba(255,255,255,0.18)',
-            }}
-          >
-            N
-          </span>
-        </button>
-
-        <nav className="sidebar-nav">
+        <nav className="sidebar-nav" style={{ marginTop: 8 }}>
           {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
-              className={`nav-item ${activeTab === id ? 'active' : ''}`}
+              className={`nav-item ref-nav-item ${activeTab === id ? 'active' : ''}`}
               aria-current={activeTab === id ? 'page' : undefined}
               onClick={() => setActiveTab(id)}
             >
-              <Icon size={17} />
+              <Icon size={18} strokeWidth={1.8} />
               <span>{label}</span>
             </button>
           ))}
@@ -160,7 +364,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           <button
             type="button"
             className="btn btn-danger btn-sm"
-            style={{ justifyContent: 'flex-start' }}
+            style={{ justifyContent: 'flex-start', borderRadius: 20 }}
             onClick={() => setConflictModalOpen(true)}
           >
             <AlertTriangle size={15} />
@@ -168,58 +372,53 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </button>
         )}
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, borderTop: '1px solid var(--border-subtle)', paddingTop: 10 }}>
-          <button type="button" className="nav-item" onClick={() => setReviewReportOpen(true)}>
-            <FileBarChart2 size={17} />
+        <div className="ref-sidebar-footer">
+          <button type="button" className="nav-item ref-nav-item" onClick={() => setReviewReportOpen(true)}>
+            <FileBarChart2 size={17} strokeWidth={1.8} />
             <span>Insights</span>
           </button>
-          <button type="button" className="nav-item" onClick={() => setSettingsOpen(true)}>
-            <Settings size={17} />
+          <button type="button" className="nav-item ref-nav-item" onClick={() => setSettingsOpen(true)}>
+            <Settings size={17} strokeWidth={1.8} />
             <span>Settings</span>
           </button>
-          <button type="button" className="nav-item" onClick={lockVault}>
-            <Lock size={17} />
+          <button type="button" className="nav-item ref-nav-item" onClick={lockVault}>
+            <Lock size={17} strokeWidth={1.8} />
             <span>Lock Vault</span>
           </button>
-          <div style={{ padding: '8px 10px 2px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.74rem', color: 'var(--text-muted)' }}>
-            <span>MAX OS</span>
+          <div className="ref-sidebar-meta">
+            <span>{syncStatus}</span>
             <span>v{__APP_VERSION__}</span>
           </div>
         </div>
       </aside>
 
       {/* Main Column */}
-      <div className="shell-main">
+      <div className="shell-main ref-main-col">
         {needUpdate && (
           <div className="apple-update-banner no-print" role="status">
             <span>A new version of MAX is ready to install.</span>
-            <button
-              type="button"
-              className="btn btn-accent btn-sm"
-              onClick={() => updateApp()}
-            >
+            <button type="button" className="btn btn-accent btn-sm" onClick={() => updateApp()}>
               Update &amp; Reload
             </button>
           </div>
         )}
-        <header className="topbar no-print">
-          <div className="topbar-left">
-            <button
-              type="button"
-              className="btn-icon claude-circle-btn mobile-only"
-              onClick={() => setDrawerOpen(true)}
-              aria-label="Open menu"
-            >
-              <Menu size={18} />
-            </button>
-            <h1 className="topbar-title desktop-only">{TAB_TITLES[activeTab]}</h1>
-          </div>
 
-          <div className="topbar-actions" style={{ gap: 8 }}>
+        {/* Mobile Floating Header (matches reference Menu & Profile 44x44 circles) */}
+        <header className="ref-mobile-header mobile-only-bar no-print">
+          <button
+            type="button"
+            className="ref-circle-btn"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Menu"
+          >
+            <Menu size={22} strokeWidth={1.8} />
+          </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             {syncStatus !== 'Synced' && syncStatus !== 'Saved on device' && (
               <button
                 type="button"
-                className="btn-icon claude-circle-btn"
+                className="ref-circle-btn"
                 onClick={handleSyncPillClick}
                 title={`Sync status: ${syncStatus}`}
                 aria-label={`Sync status: ${syncStatus}`}
@@ -240,115 +439,92 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               </button>
             )}
 
-            <div className="claude-pill-group">
+            <div className="menu-anchor" ref={menuRef}>
               <button
                 type="button"
-                className="btn-icon"
-                onClick={() => setCommandPaletteOpen(true)}
-                aria-label="Search"
-                title="Search (⌘K)"
-                style={{ background: 'transparent', border: 'none', boxShadow: 'none', backdropFilter: 'none' }}
+                className="ref-circle-btn"
+                aria-label="Profile"
+                aria-expanded={profileMenuOpen}
+                onClick={() => setProfileMenuOpen((v) => !v)}
               >
-                <Search size={18} />
+                <User size={22} strokeWidth={1.8} />
               </button>
-
-              <div className="menu-anchor" ref={menuRef}>
-                <button
-                  type="button"
-                  className="btn-icon"
-                  aria-label="Menu"
-                  aria-expanded={profileMenuOpen}
-                  onClick={() => setProfileMenuOpen((v) => !v)}
-                  style={{ background: 'transparent', border: 'none', boxShadow: 'none', backdropFilter: 'none' }}
-                >
-                  <User size={18} />
-                </button>
-
-              {profileMenuOpen && (
-                <div className="dropdown-menu" role="menu">
-                  <div style={{ padding: '6px 10px 8px', borderBottom: '1px solid var(--border-subtle)', marginBottom: 4 }}>
-                    <div style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--text-primary)' }}>
-                      {settings.googleUserEmail || 'Local encrypted vault'}
-                    </div>
-                    <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                      {settings.lastSyncAt
-                        ? `Last synced ${new Date(settings.lastSyncAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-                        : 'Offline-first mode'}
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="dropdown-item"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      if (needUpdate) {
-                        updateApp();
-                      } else if ('serviceWorker' in navigator) {
-                        void navigator.serviceWorker.getRegistration().then((reg) => {
-                          if (reg) {
-                            void reg.update();
-                          }
-                        });
-                      } else {
-                        window.location.reload();
-                      }
-                    }}
-                    style={
-                      needUpdate
-                        ? { background: 'var(--bg-active)', color: 'var(--text-primary)', fontWeight: 600 }
-                        : undefined
-                    }
-                  >
-                    <RefreshCw size={15} />
-                    <span>
-                      {needUpdate ? 'Update & Reload' : `Check for Updates · v${__APP_VERSION__}`}
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    className="dropdown-item"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      setSettingsOpen(true);
-                    }}
-                  >
-                    <Settings size={15} />
-                    <span>Settings</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="dropdown-item"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      setReviewReportOpen(true);
-                    }}
-                  >
-                    <FileBarChart2 size={15} />
-                    <span>Weekly & Monthly Report</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="dropdown-item"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      lockVault();
-                    }}
-                  >
-                    <Lock size={15} />
-                    <span>Lock Vault</span>
-                  </button>
-                </div>
-              )}
-              </div>
+              {renderProfileDropdown()}
             </div>
           </div>
         </header>
 
-        {/* Claude-style Mobile Slide-Over Drawer */}
+        {/* Elevated Rounded Sheet (#161616) — houses page content, composer & mobile bottom nav */}
+        <div className="ref-sheet">
+          <main className="main-scroll ref-sheet-scroll">
+            <div className="page-container ref-page-container">{children}</div>
+          </main>
+
+          {/* Persistent Bottom Composer Bar (matches reference pill bar) */}
+          <div className="ref-composer-wrap no-print">
+            <form className="ref-composer" onSubmit={(e) => void handleComposerSubmit(e)}>
+              <button
+                type="button"
+                className="ref-composer-circle"
+                aria-label="Add"
+                title="More options"
+                onClick={() => openQuickAdd(TAB_QUICK_ADD_KIND[activeTab])}
+              >
+                <Plus size={22} strokeWidth={1.8} />
+              </button>
+
+              <input
+                ref={inputRef}
+                type="text"
+                className="ref-composer-input"
+                aria-label={TAB_PLACEHOLDERS[activeTab]}
+                placeholder={TAB_PLACEHOLDERS[activeTab]}
+                value={composerValue}
+                onChange={(e) => setComposerValue(e.target.value)}
+              />
+
+              <button
+                type="button"
+                className={`ref-composer-circle ${listening ? 'listening' : ''}`}
+                aria-label="Voice input"
+                title="Voice input"
+                onClick={handleVoiceInput}
+              >
+                <Mic size={20} strokeWidth={1.8} />
+              </button>
+
+              <button
+                type="submit"
+                className="ref-composer-send"
+                aria-label="Save"
+                disabled={submitting}
+              >
+                <ArrowUp size={20} strokeWidth={2} />
+              </button>
+            </form>
+          </div>
+
+          {/* Mobile 4-Icon Pill Bottom Navigation (matches reference nav) */}
+          <nav className="ref-bottom-nav mobile-only-bar no-print" aria-label="Mobile navigation">
+            {MOBILE_NAV_ITEMS.map(({ id, label, icon: Icon }) => {
+              const active = activeTab === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  className={`ref-bottom-nav-btn ${active ? 'active' : ''}`}
+                  aria-label={label}
+                  aria-current={active ? 'page' : undefined}
+                  onClick={() => setActiveTab(id)}
+                >
+                  <Icon size={23} strokeWidth={1.8} />
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Slide-Over Drawer for Mobile */}
         {drawerOpen && (
           <div className="claude-drawer-backdrop no-print" onClick={() => setDrawerOpen(false)}>
             <aside
@@ -357,16 +533,16 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               onClick={(e) => e.stopPropagation()}
             >
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 }}>
-                <span className="serif-heading" style={{ fontSize: '1.75rem', fontWeight: 500 }}>
+                <span className="serif-heading" style={{ fontSize: '1.75rem', fontWeight: 400 }}>
                   MAX
                 </span>
                 <button
                   type="button"
-                  className="btn-icon claude-circle-btn"
+                  className="ref-circle-btn"
                   onClick={() => setDrawerOpen(false)}
                   aria-label="Close menu"
                 >
-                  <X size={18} />
+                  <X size={20} strokeWidth={1.8} />
                 </button>
               </div>
 
@@ -382,7 +558,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                       setDrawerOpen(false);
                     }}
                   >
-                    <Icon size={17} style={{ opacity: 0.78 }} />
+                    <Icon size={18} strokeWidth={1.8} style={{ opacity: 0.8 }} />
                     <span>{label}</span>
                   </button>
                 ))}
@@ -397,7 +573,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   setReviewReportOpen(true);
                 }}
               >
-                <FileBarChart2 size={17} style={{ opacity: 0.78 }} />
+                <FileBarChart2 size={18} strokeWidth={1.8} style={{ opacity: 0.8 }} />
                 <span>Insights &amp; Reports</span>
               </button>
               <button
@@ -414,7 +590,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   }
                 }}
               >
-                <RefreshCw size={17} style={{ opacity: 0.78 }} />
+                <RefreshCw size={18} strokeWidth={1.8} style={{ opacity: 0.8 }} />
                 <span>{needUpdate ? 'Update & Reload' : `Check Updates · v${__APP_VERSION__}`}</span>
               </button>
               <button
@@ -425,85 +601,39 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   lockVault();
                 }}
               >
-                <Lock size={17} style={{ opacity: 0.78 }} />
+                <Lock size={18} strokeWidth={1.8} style={{ opacity: 0.8 }} />
                 <span>Lock Vault</span>
               </button>
 
               <div style={{ marginTop: 'auto', display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16 }}>
                 <button
                   type="button"
-                  className="btn-icon claude-circle-btn"
+                  className="ref-circle-btn"
                   aria-label="Settings"
                   onClick={() => {
                     setDrawerOpen(false);
                     setSettingsOpen(true);
                   }}
                 >
-                  <Settings size={18} />
+                  <Settings size={20} strokeWidth={1.8} />
                 </button>
                 <button
                   type="button"
-                  className="claude-fab-light"
+                  className="ref-composer-send"
+                  style={{ width: 44, height: 44 }}
                   aria-label="Quick Add"
                   onClick={() => {
                     setDrawerOpen(false);
                     openQuickAdd();
                   }}
                 >
-                  <Plus size={19} />
+                  <Plus size={20} strokeWidth={1.8} />
                 </button>
               </div>
             </aside>
           </div>
         )}
-
-        <main className="main-scroll">
-          <div className="page-container">{children}</div>
-        </main>
       </div>
-
-      {/* Mockup Bottom Navigation with labels: Today, Tasks, Money, Journal */}
-      <nav className="mobile-nav mockup-bottom-nav no-print" aria-label="Mobile navigation">
-        <button
-          type="button"
-          className={`mobile-nav-btn ${activeTab === 'today' ? 'active' : ''}`}
-          aria-current={activeTab === 'today' ? 'page' : undefined}
-          onClick={() => setActiveTab('today')}
-        >
-          <Sun size={20} />
-          <span>Today</span>
-        </button>
-
-        <button
-          type="button"
-          className={`mobile-nav-btn ${activeTab === 'plan' ? 'active' : ''}`}
-          aria-current={activeTab === 'plan' ? 'page' : undefined}
-          onClick={() => setActiveTab('plan')}
-        >
-          <CheckSquare size={20} />
-          <span>Tasks</span>
-        </button>
-
-        <button
-          type="button"
-          className={`mobile-nav-btn ${activeTab === 'money' ? 'active' : ''}`}
-          aria-current={activeTab === 'money' ? 'page' : undefined}
-          onClick={() => setActiveTab('money')}
-        >
-          <Wallet size={20} />
-          <span>Money</span>
-        </button>
-
-        <button
-          type="button"
-          className={`mobile-nav-btn ${activeTab === 'library' ? 'active' : ''}`}
-          aria-current={activeTab === 'library' ? 'page' : undefined}
-          onClick={() => setActiveTab('library')}
-        >
-          <BookOpen size={20} />
-          <span>Journal</span>
-        </button>
-      </nav>
 
       {/* Toast Notifications */}
       {toasts.length > 0 && (

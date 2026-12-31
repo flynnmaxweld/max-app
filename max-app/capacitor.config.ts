@@ -11,11 +11,17 @@ const config: CapacitorConfig = {
   plugins: {
     LocalNotifications: {
       smallIcon: 'ic_stat_max',
-      iconColor: '#C65D3B',
+      iconColor: '#D97757',
     },
     StatusBar: {
+      style: 'DARK',
+      backgroundColor: '#0C0C0C',
       overlaysWebView: false,
     },
+  },
+  ios: {
+    contentInset: 'automatic',
+    backgroundColor: '#0C0C0C',
   },
 };
 

@@ -7,40 +7,47 @@
 @import '@fontsource/newsreader/600.css';
 @import '@fontsource/newsreader/400-italic.css';
 
-/* MAX Calm Minimal Design System (Single Source of Truth) */
+/* MAX Redesign System — Warm Calm Editorial (Single Source of Truth) */
 :root,
 [data-theme='light'],
 [data-theme='dark'],
 [data-theme='system'] {
   color-scheme: dark;
 
-  /* Typography — Newsreader for large headings, Manrope/system sans for UI */
-  --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+  /* Typography — Newsreader for large headings & hero numbers, system sans / Manrope for UI */
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, monospace;
 
-  /* Exact Mockup Surfaces */
-  --bg-app: #151513;
-  --bg-surface: #201F1D;
-  --bg-subtle: #252422;
-  --bg-elevated: #2A2926;
-  --bg-hover: #2E2D2A;
-  --bg-active: #353430;
-  --bg-input: #2A2926;
-  --bg-material: rgba(21, 21, 19, 0.92);
+  /* Reference Surfaces (PC, Android & iOS) */
+  --bg-app: #0C0C0C;
+  --bg-shell: #0C0C0C;
+  --bg-sheet: #161616;
+  --bg-surface: #202020;
+  --bg-composer: #1F1F1E;
+  --bg-subtle: #262625;
+  --bg-elevated: #2C2C2B;
+  --bg-hover: #2F2F2E;
+  --bg-active: #373736;
+  --bg-input: #262625;
+  --bg-material: rgba(22, 22, 22, 0.92);
 
   /* Ink */
-  --text-primary: #F4F2EC;
-  --text-secondary: #A8A69F;
-  --text-muted: #84827B;
-  --text-on-accent: #151513;
+  --text-primary: #F0EEE7;
+  --text-secondary: #C9C7C0;
+  --text-muted: #A8A69F;
+  --text-inactive: #8F8E88;
+  --text-on-accent: #161616;
 
-  /* Subtle Hairlines (few borders or bevels) */
-  --border-subtle: rgba(244, 242, 236, 0.06);
-  --border-strong: rgba(244, 242, 236, 0.12);
+  /* Hairlines & Dividers */
+  --border-sheet: #2A2A29;
+  --border-composer: #373736;
+  --border-subtle: #30302F;
+  --border-strong: #3E3E3C;
   --border-focus: #D97757;
+  --glass-rim: inset 0 1px 0 rgba(240, 238, 231, 0.04);
 
-  /* Coral ONLY for main actions */
+  /* Accent — Warm Terracotta */
   --sage: #D97757;
   --sage-hover: #E3886A;
   --sage-soft: rgba(217, 119, 87, 0.14);
@@ -62,14 +69,14 @@
   --shadow-sm: none;
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
-  --backdrop-scrim: rgba(0, 0, 0, 0.6);
+  --backdrop-scrim: rgba(0, 0, 0, 0.65);
 
   /* Radii & Spacing */
   --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 18px;
-  --radius-xl: 22px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-full: 9999px;
 
   /* Motion */
@@ -78,7 +85,7 @@
   --duration-base: 180ms;
 
   /* Layout */
-  --sidebar-width: 244px;
-  --topbar-height: 52px;
-  --mobile-nav-height: 60px;
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --mobile-nav-height: 64px;
 }

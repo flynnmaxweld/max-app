@@ -179,6 +179,13 @@ export const TodayView: React.FC = () => {
     [goals]
   );
 
+  const habitsCompletedToday = useMemo(
+    () => habits.filter((h) => h.completedDates.includes(today)).length,
+    [habits, today]
+  );
+
+  const totalTasksToday = dueTodayTasks.length + overdueTasks.length;
+
   const widgets = settings.dashboardWidgets;
   const hasWidget = (id: AppSettings['dashboardWidgets'][number]) => widgets.includes(id);
 
@@ -189,25 +196,10 @@ export const TodayView: React.FC = () => {
     void updateSettings({ dashboardWidgets: next });
   };
 
-  const handleAddTodayTask = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const title = inlineTaskTitle.trim();
-    if (!title) return;
-    await createRecord('task', {
-      title,
-      notes: '',
-      done: false,
-      inbox: false,
-      dueDate: today,
-      priority: 'medium',
-      subtasks: [],
-      recurrence: 'none',
-      projectId: null,
-      reminderTime: null,
-    });
-    setInlineTaskTitle('');
-    pushToast('Task added for today.', 'success');
-  };
+  // Unused quick-add state kept minimal if needed later
+  void inlineTaskTitle;
+  void setInlineTaskTitle;
+  void todayFormatted;
 
   const handleSaveQuickJournal = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -229,35 +221,24 @@ export const TodayView: React.FC = () => {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Mockup Home Header */}
-      <header className="mockup-home-header">
-        <h2 className="serif-heading mockup-greeting">
+    <div className="ref-today-layout">
+      {/* Reference Centered Hero (Sparkle + Newsreader Greeting + Summary Pill) */}
+      <header className="ref-today-hero">
+        <div className="ref-today-emblem" aria-hidden="true">
+          <Sparkles size={52} strokeWidth={1.6} />
+        </div>
+        <h2 className="serif-heading ref-today-greeting">
           {greetingForHour(new Date().getHours())}
         </h2>
-        <p className="mockup-date-summary">
-          {todayFormatted} · {dueTodayTasks.length + overdueTasks.length} task{dueTodayTasks.length + overdueTasks.length === 1 ? '' : 's'} today
-        </p>
-      </header>
-
-      {/* Single fixed "Add a task" bar above bottom navigation */}
-      <form className="mockup-add-bar no-print" onSubmit={(e) => void handleAddTodayTask(e)}>
-        <input
-          type="text"
-          className="mockup-add-input"
-          placeholder="Add a task"
-          value={inlineTaskTitle}
-          onChange={(e) => setInlineTaskTitle(e.target.value)}
-          aria-label="Add a task"
-        />
         <button
-          type="submit"
-          className="mockup-add-btn"
-          aria-label="Add task"
+          type="button"
+          className="ref-summary-pill"
+          onClick={() => setActiveTab('plan')}
         >
-          <Plus size={20} />
+          {totalTasksToday} task{totalTasksToday === 1 ? '' : 's'} today
+          {habits.length > 0 ? ` · ${habitsCompletedToday} of ${habits.length} habits` : ''}
         </button>
-      </form>
+      </header>
 
       {/* Customize Widget Toggles */}
       {customizeOpen && (
