@@ -7,7 +7,7 @@
 @import '@fontsource/newsreader/600.css';
 @import '@fontsource/newsreader/400-italic.css';
 
-/* Single Source of Truth: Swiss / Linear Pure Black Dark Mode */
+/* Notion × Apple Warm Monochrome Dark Mode (Single Source of Truth) */
 :root,
 [data-theme='light'],
 [data-theme='dark'],
@@ -15,70 +15,70 @@
   color-scheme: dark;
 
   /* Typography */
-  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Manrope', 'Segoe UI', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display', 'Manrope', 'Segoe UI', sans-serif;
   --font-serif: 'New York', 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
 
-  /* Core Surfaces — Pure Black */
-  --bg-app: #000000;
-  --bg-surface: #0A0A0C;
-  --bg-subtle: #111114;
-  --bg-elevated: #141417;
-  --bg-hover: #1C1C20;
-  --bg-active: #242429;
-  --bg-input: #0A0A0C;
-  --bg-material: rgba(0, 0, 0, 0.88);
+  /* Notion Dark Charcoal Surfaces */
+  --bg-app: #191919;
+  --bg-surface: #202020;
+  --bg-subtle: #252525;
+  --bg-elevated: #282828;
+  --bg-hover: #2C2C2C;
+  --bg-active: #343434;
+  --bg-input: #252525;
+  --bg-material: rgba(32, 32, 32, 0.90);
 
-  /* Ink */
-  --text-primary: #F4F4F5;
-  --text-secondary: #A1A1AA;
-  --text-muted: #71717A;
-  --text-on-accent: #FFFFFF;
+  /* Warm Monochrome Ink */
+  --text-primary: #EBEBEA;
+  --text-secondary: #9B9A97;
+  --text-muted: #6E6D6A;
+  --text-on-accent: #191919;
 
-  /* Borders */
+  /* Hairlines */
   --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: #3B82F6;
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-focus: rgba(235, 235, 234, 0.45);
 
-  /* Single Subtle Accent (#3B82F6) */
-  --sage: #3B82F6;
-  --sage-hover: #60A5FA;
-  --sage-soft: rgba(59, 130, 246, 0.14);
-  --terracotta: #3B82F6;
-  --terracotta-hover: #60A5FA;
-  --terracotta-soft: rgba(59, 130, 246, 0.14);
+  /* Zero-Colour Warm Monochrome Accents */
+  --sage: #EBEBEA;
+  --sage-hover: #FFFFFF;
+  --sage-soft: rgba(235, 235, 234, 0.10);
+  --terracotta: #EBEBEA;
+  --terracotta-hover: #FFFFFF;
+  --terracotta-soft: rgba(235, 235, 234, 0.10);
 
-  /* Semantic */
-  --status-success: #22C55E;
-  --status-success-soft: rgba(34, 197, 94, 0.14);
-  --status-warning: #F59E0B;
-  --status-warning-soft: rgba(245, 158, 11, 0.14);
-  --status-danger: #EF4444;
-  --status-danger-soft: rgba(239, 68, 68, 0.14);
-  --status-info: #3B82F6;
-  --status-info-soft: rgba(59, 130, 246, 0.14);
+  /* Monochrome Semantic Tokens */
+  --status-success: #D4D4D2;
+  --status-success-soft: rgba(255, 255, 255, 0.09);
+  --status-warning: #C4C3BF;
+  --status-warning-soft: rgba(255, 255, 255, 0.08);
+  --status-danger: #EBEBEA;
+  --status-danger-soft: rgba(255, 255, 255, 0.12);
+  --status-info: #D4D4D2;
+  --status-info-soft: rgba(255, 255, 255, 0.08);
 
   /* Elevation */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.65);
-  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.85);
-  --backdrop-scrim: rgba(0, 0, 0, 0.72);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.6);
+  --backdrop-scrim: rgba(0, 0, 0, 0.62);
 
   /* Radii & Spacing */
-  --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 18px;
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
   --radius-full: 9999px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 120ms;
-  --duration-base: 180ms;
+  --duration-fast: 110ms;
+  --duration-base: 170ms;
 
   /* Layout */
-  --sidebar-width: 244px;
-  --topbar-height: 56px;
+  --sidebar-width: 240px;
+  --topbar-height: 52px;
   --mobile-nav-height: 56px;
 }
