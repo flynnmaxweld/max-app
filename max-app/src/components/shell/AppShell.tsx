@@ -29,18 +29,18 @@ const NAV_ITEMS: Array<{
   label: string;
   icon: LucideIcon;
 }> = [
-  { id: 'today', label: 'Home', icon: Sun },
-  { id: 'plan', label: 'Plan & Tasks', icon: CheckSquare },
+  { id: 'today', label: 'Today', icon: Sun },
+  { id: 'plan', label: 'Tasks', icon: CheckSquare },
   { id: 'money', label: 'Money', icon: Wallet },
-  { id: 'library', label: 'Notes & Docs', icon: BookOpen },
+  { id: 'library', label: 'Journal', icon: BookOpen },
   { id: 'search', label: 'Search', icon: Search },
 ];
 
 const TAB_TITLES: Record<NavTab, string> = {
-  today: 'Home',
-  plan: 'Plan & Tasks',
+  today: 'Today',
+  plan: 'Tasks',
   money: 'Money',
-  library: 'Notes & Docs',
+  library: 'Journal',
   search: 'Search',
 };
 
@@ -462,46 +462,46 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </main>
       </div>
 
-      {/* Claude-style Icon-Only Mobile Bottom Bar */}
-      <nav className="mobile-nav claude-bottom-nav no-print" aria-label="Mobile navigation">
+      {/* Mockup Bottom Navigation with labels: Today, Tasks, Money, Journal */}
+      <nav className="mobile-nav mockup-bottom-nav no-print" aria-label="Mobile navigation">
         <button
           type="button"
           className={`mobile-nav-btn ${activeTab === 'today' ? 'active' : ''}`}
           aria-current={activeTab === 'today' ? 'page' : undefined}
-          aria-label="Home"
           onClick={() => setActiveTab('today')}
         >
           <Sun size={20} />
+          <span>Today</span>
         </button>
 
         <button
           type="button"
           className={`mobile-nav-btn ${activeTab === 'plan' ? 'active' : ''}`}
           aria-current={activeTab === 'plan' ? 'page' : undefined}
-          aria-label="Plan & Tasks"
           onClick={() => setActiveTab('plan')}
         >
           <CheckSquare size={20} />
+          <span>Tasks</span>
         </button>
 
         <button
           type="button"
           className={`mobile-nav-btn ${activeTab === 'money' ? 'active' : ''}`}
           aria-current={activeTab === 'money' ? 'page' : undefined}
-          aria-label="Money"
           onClick={() => setActiveTab('money')}
         >
           <Wallet size={20} />
+          <span>Money</span>
         </button>
 
         <button
           type="button"
           className={`mobile-nav-btn ${activeTab === 'library' ? 'active' : ''}`}
           aria-current={activeTab === 'library' ? 'page' : undefined}
-          aria-label="Notes & Docs"
           onClick={() => setActiveTab('library')}
         >
           <BookOpen size={20} />
+          <span>Journal</span>
         </button>
       </nav>
 

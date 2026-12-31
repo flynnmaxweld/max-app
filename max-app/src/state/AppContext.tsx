@@ -76,7 +76,7 @@ function applyThemeToDocument(_mode: ThemeMode): void {
   const root = document.documentElement;
   root.setAttribute('data-theme', 'dark');
 
-  const bgColor = '#141413';
+  const bgColor = '#151513';
 
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   if (metas.length > 0) {

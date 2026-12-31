@@ -6,7 +6,6 @@ import {
   Check,
   ChevronRight,
   Plus,
-  SlidersHorizontal,
   Sparkles,
   Wallet,
 } from 'lucide-react';
@@ -110,7 +109,7 @@ export const TodayView: React.FC = () => {
   const currentMonth = today.slice(0, 7);
   const weekStart = startOfWeekPlainDate(today);
 
-  const [customizeOpen, setCustomizeOpen] = useState(false);
+  const [customizeOpen] = useState(false);
   const [inlineTaskTitle, setInlineTaskTitle] = useState('');
   const [journalDraft, setJournalDraft] = useState('');
   const [journalMood, setJournalMood] = useState<JournalRecord['mood']>('calm');
@@ -231,55 +230,32 @@ export const TodayView: React.FC = () => {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-      {/* Claude-Inspired Centered Hero */}
-      <div className="claude-hero">
-        <div className="claude-emblem" aria-hidden="true">
-          <Sparkles size={26} />
-        </div>
-        <h2 className="serif-heading claude-greeting">
+      {/* Mockup Home Header */}
+      <header className="mockup-home-header">
+        <h2 className="serif-heading mockup-greeting">
           {greetingForHour(new Date().getHours())}
         </h2>
-        <p className="claude-meta-pill" style={{ fontVariantNumeric: 'tabular-nums' }}>
-          {todayFormatted} · {dueTodayTasks.length + overdueTasks.length} tasks · {habits.filter((h) => h.completedDates.includes(today)).length}/{habits.length} habits
+        <p className="mockup-date-summary">
+          {todayFormatted} · {dueTodayTasks.length + overdueTasks.length} task{dueTodayTasks.length + overdueTasks.length === 1 ? '' : 's'} today
         </p>
-        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-          <button
-            type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={() => setCustomizeOpen((v) => !v)}
-            aria-expanded={customizeOpen}
-            aria-label="Customize Home widgets"
-          >
-            <SlidersHorizontal size={14} />
-            <span>Customize</span>
-          </button>
-        </div>
-      </div>
+      </header>
 
-      {/* Claude-Inspired One-Composer Capsule */}
-      <form className="claude-composer" onSubmit={(e) => void handleAddTodayTask(e)}>
-        <button
-          type="button"
-          className="claude-composer-plus"
-          aria-label="Open full quick add"
-          onClick={() => openQuickAdd()}
-        >
-          <Plus size={18} />
-        </button>
+      {/* Single fixed "Add a task" bar above bottom navigation */}
+      <form className="mockup-add-bar no-print" onSubmit={(e) => void handleAddTodayTask(e)}>
         <input
           type="text"
-          className="claude-composer-input"
-          placeholder="Add a task for today…"
+          className="mockup-add-input"
+          placeholder="Add a task"
           value={inlineTaskTitle}
           onChange={(e) => setInlineTaskTitle(e.target.value)}
-          aria-label="Add a task for today"
+          aria-label="Add a task"
         />
         <button
           type="submit"
-          className="claude-composer-send"
+          className="mockup-add-btn"
           aria-label="Add task"
         >
-          <ChevronRight size={18} />
+          <Plus size={20} />
         </button>
       </form>
 
@@ -353,28 +329,15 @@ export const TodayView: React.FC = () => {
         {hasWidget('today-tasks') && (
           <section className="card" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <h3 style={{ fontSize: '1.05rem', fontWeight: 700 }}>Focus for Today</h3>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 600 }}>Due today</h3>
               <button
                 type="button"
                 className="btn btn-ghost btn-sm"
                 onClick={() => setActiveTab('plan')}
               >
-                All in Plan <ChevronRight size={14} />
+                All tasks <ChevronRight size={14} />
               </button>
             </div>
-
-            <form onSubmit={handleAddTodayTask} style={{ display: 'flex', gap: 8 }}>
-              <input
-                className="input"
-                value={inlineTaskTitle}
-                onChange={(e) => setInlineTaskTitle(e.target.value)}
-                placeholder="Add a task for today…"
-                aria-label="Add a task for today"
-              />
-              <button type="submit" className="btn btn-primary" aria-label="Add task">
-                <Plus size={18} />
-              </button>
-            </form>
 
             {overdueTasks.length > 0 && (
               <div>

@@ -1,4 +1,4 @@
-﻿@import './tokens.css';
+@import './tokens.css';
 
 /* Enhanced Entry Animations */
 @keyframes fade-in-scale {
@@ -1786,4 +1786,143 @@ input[type='checkbox']:checked {
 .claude-bottom-nav .mobile-nav-btn.active {
   background: rgba(245, 242, 235, 0.12);
   color: #F5F2EB;
+}
+
+/* ── Approved Mockup Style (Calm Minimal Claude × Apple) ── */
+.main-scroll {
+  padding: 12px 20px calc(140px + env(safe-area-inset-bottom));
+}
+
+.topbar {
+  background: #151513;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom: none;
+  padding: env(safe-area-inset-top) 20px 0;
+}
+
+.topbar .btn-icon,
+.claude-circle-btn,
+.claude-pill-group {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.mockup-home-header {
+  padding: 4px 0 8px;
+}
+
+.mockup-greeting {
+  font-family: var(--font-serif);
+  font-size: 2.05rem;
+  font-weight: 500;
+  color: #F4F2EC;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.mockup-date-summary {
+  font-size: 0.9rem;
+  color: #A8A69F;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.card,
+.card-subtle {
+  background: #201F1D;
+  border: none;
+  border-radius: 18px;
+  padding: 14px 16px;
+  box-shadow: none;
+}
+
+/* Single fixed "Add a task" bar right above the bottom navigation */
+.mockup-add-bar {
+  position: fixed;
+  left: 20px;
+  right: 20px;
+  bottom: calc(var(--mobile-nav-height) + 12px + env(safe-area-inset-bottom));
+  z-index: 42;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: #2A2926;
+  border-radius: 9999px;
+  padding: 6px 6px 6px 18px;
+  min-height: 54px;
+  max-width: 740px;
+  margin: 0 auto;
+}
+
+.mockup-add-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent !important;
+  border: none !important;
+  color: #F4F2EC;
+  font-size: 0.98rem;
+  outline: none;
+  padding: 6px 0;
+}
+
+.mockup-add-input::placeholder {
+  color: #A8A69F;
+}
+
+.mockup-add-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background: #D97757;
+  color: #151513;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 100ms ease, opacity 120ms ease;
+}
+
+.mockup-add-btn:active {
+  transform: scale(0.94);
+}
+
+/* Docked labeled bottom navigation: Today, Tasks, Money, Journal */
+.mockup-bottom-nav {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 0;
+  background: #151513;
+  border-top: 1px solid rgba(244, 242, 236, 0.08);
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 6px 12px calc(6px + env(safe-area-inset-bottom));
+  min-height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+}
+
+.mockup-bottom-nav .mobile-nav-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: #A8A69F;
+  background: transparent;
+  min-height: 44px;
+  border-radius: 8px;
+}
+
+.mockup-bottom-nav .mobile-nav-btn.active {
+  color: #F4F2EC;
+  background: transparent;
 }
