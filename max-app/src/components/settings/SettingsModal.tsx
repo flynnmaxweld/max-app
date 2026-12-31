@@ -414,132 +414,121 @@ export const SettingsModal: React.FC = () => {
     void updateSettings({ dashboardWidgets: next });
   };
 
+  const syncDotColor =
+    syncStatus === 'Synced'
+      ? 'var(--status-success)'
+      : syncStatus === 'Syncing'
+        ? 'var(--status-warning)'
+        : syncStatus === 'Reconnect'
+          ? 'var(--terracotta)'
+          : 'var(--text-muted)';
+
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
-      <div className="modal-dialog modal-lg">
-        <div className="modal-header">
-          <h2 id="settings-modal-title" style={{ fontSize: '1.25rem', fontWeight: 700, letterSpacing: '-0.02em' }}>
-            Settings
-          </h2>
+    <div
+      className="modal-backdrop settings-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="settings-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) setSettingsOpen(false);
+      }}
+    >
+      <div className="modal-dialog modal-lg settings-dialog">
+        <div className="settings-header">
+          <div>
+            <h2 id="settings-modal-title" className="serif-heading settings-title">
+              Settings
+            </h2>
+          </div>
           <button
             type="button"
-            className="btn-icon"
+            className="settings-close-btn"
             onClick={() => setSettingsOpen(false)}
             aria-label="Close settings"
           >
-            <X size={18} />
+            <X size={18} strokeWidth={1.8} />
           </button>
         </div>
 
-        <div className="modal-body">
-          {/* Top iOS Software Update Card — always visible */}
-          <div className="apple-group" style={{ marginBottom: 14 }}>
-            <div className="apple-row">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                <span className="apple-row-icon">
-                  <RefreshCw size={16} />
-                </span>
-                <div>
-                  <strong style={{ display: 'block', fontSize: '0.94rem' }}>
-                    Software Update · v{__APP_VERSION__}
-                  </strong>
-                  <span className="muted" style={{ fontSize: '0.8rem' }}>
-                    {needUpdate
-                      ? 'New version ready to install.'
-                      : 'MAX OS is up to date.'}
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                className={needUpdate ? 'btn btn-accent btn-sm' : 'btn btn-secondary btn-sm'}
-                onClick={() => {
-                  if (needUpdate) {
-                    updateApp();
-                  } else {
-                    pushToast('Checking for latest update…', 'default');
-                    if ('serviceWorker' in navigator) {
-                      void navigator.serviceWorker.getRegistration().then((reg) => {
-                        if (reg) {
-                          void reg.update();
-                        }
-                      });
-                    }
-                  }
-                }}
-              >
-                {needUpdate ? 'Update & Reload' : 'Check Now'}
-              </button>
-            </div>
-          </div>
-
-          <div className="pill-tabs" role="tablist" aria-label="Settings sections">
+        <div className="settings-tablist-wrap">
+          <div className="settings-tablist" role="tablist" aria-label="Settings sections">
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'sync'}
-              className={`pill-tab ${tab === 'sync' ? 'active' : ''}`}
+              className={`settings-tab ${tab === 'sync' ? 'active' : ''}`}
               onClick={() => setTab('sync')}
             >
-              <Cloud size={14} style={{ marginRight: 6 }} />
-              Sync &amp; Drive
+              <Cloud size={15} strokeWidth={1.8} />
+              <span>Sync &amp; Drive</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'security'}
-              className={`pill-tab ${tab === 'security' ? 'active' : ''}`}
+              className={`settings-tab ${tab === 'security' ? 'active' : ''}`}
               onClick={() => setTab('security')}
             >
-              <Shield size={14} style={{ marginRight: 6 }} />
-              Security
+              <Shield size={15} strokeWidth={1.8} />
+              <span>Security</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'backups'}
-              className={`pill-tab ${tab === 'backups' ? 'active' : ''}`}
+              className={`settings-tab ${tab === 'backups' ? 'active' : ''}`}
               onClick={() => setTab('backups')}
             >
-              <Download size={14} style={{ marginRight: 6 }} />
-              Backups &amp; Exports
+              <Download size={15} strokeWidth={1.8} />
+              <span>Backups</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={tab === 'preferences'}
-              className={`pill-tab ${tab === 'preferences' ? 'active' : ''}`}
+              className={`settings-tab ${tab === 'preferences' ? 'active' : ''}`}
               onClick={() => setTab('preferences')}
             >
-              <Sliders size={14} style={{ marginRight: 6 }} />
-              Preferences
+              <Sliders size={15} strokeWidth={1.8} />
+              <span>Preferences</span>
             </button>
           </div>
+        </div>
 
+        <div className="settings-body">
           {/* SYNC & GOOGLE DRIVE */}
           {tab === 'sync' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div className="card-subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <div>
-                    <strong>Google Drive Sync</strong>
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                      Status: <strong>{syncStatus}</strong>
+            <div className="settings-stack">
+              <section className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title-line">
+                      <span
+                        className="settings-status-dot"
+                        style={{ background: syncDotColor }}
+                        aria-hidden="true"
+                      />
+                      <span className="settings-row-title">Google Drive Sync</span>
+                    </div>
+                    <div className="settings-row-desc">
+                      {syncStatus}
                       {settings.googleUserEmail ? ` · ${settings.googleUserEmail}` : ''}
-                      {settings.lastSyncAt ? ` · Last synced ${new Date(settings.lastSyncAt).toLocaleString()}` : ''}
+                      {settings.lastSyncAt
+                        ? ` · Last synced ${new Date(settings.lastSyncAt).toLocaleString()}`
+                        : ' · Local edits save immediately'}
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                    <button type="button" className="btn btn-primary btn-sm" onClick={() => void handleConnectDrive()}>
+                  <div className="settings-actions">
+                    <button type="button" className="btn btn-primary btn-sm settings-btn" onClick={() => void handleConnectDrive()}>
                       <Cloud size={14} />
-                      <span>{syncStatus === 'Reconnect' ? 'Reconnect' : settings.googleUserEmail ? 'Reconnect / Auth' : 'Connect Drive'}</span>
+                      <span>{syncStatus === 'Reconnect' ? 'Reconnect' : settings.googleUserEmail ? 'Re-auth' : 'Connect'}</span>
                     </button>
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => void syncNow()}>
+                    <button type="button" className="btn btn-secondary btn-sm settings-btn" onClick={() => void syncNow()}>
                       <RefreshCw size={14} />
                       <span>Sync now</span>
                     </button>
                     {settings.googleUserEmail && (
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => void disconnectGoogleDrive()}>
+                      <button type="button" className="btn btn-ghost btn-sm settings-btn" onClick={() => void disconnectGoogleDrive()}>
                         Disconnect
                       </button>
                     )}
@@ -547,47 +536,50 @@ export const SettingsModal: React.FC = () => {
                 </div>
 
                 {lastSyncError && (
-                  <div className="notice-banner warning">
-                    <AlertTriangle size={16} />
-                    <span>{lastSyncError}</span>
+                  <div className="settings-inline-notice">
+                    <div className="notice-banner warning">
+                      <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                      <span>{lastSyncError}</span>
+                    </div>
                   </div>
                 )}
 
-                <div className="field-group">
-                  <label className="field-label" htmlFor="settings-google-client-id">
-                    Google OAuth Web Client ID (<code>drive.file</code> scope only)
-                  </label>
-                  <div style={{ display: 'flex', gap: 8 }}>
+                <div className="settings-row settings-row-col">
+                  <div className="settings-row-info">
+                    <label className="settings-row-title" htmlFor="settings-google-client-id">
+                      Google OAuth Web Client ID
+                    </label>
+                    <div className="settings-row-desc">
+                      Uses the narrow <code>drive.file</code> scope only. Web tokens refresh roughly hourly.
+                    </div>
+                  </div>
+                  <div className="settings-inline-form">
                     <input
                       id="settings-google-client-id"
                       type="text"
-                      className="input mono"
+                      className="input mono settings-input"
                       placeholder="1234567890-abc.apps.googleusercontent.com"
                       value={clientIdDraft}
                       onChange={(e) => setClientIdDraft(e.target.value)}
                     />
-                    <button type="button" className="btn btn-secondary btn-sm" onClick={() => void handleSaveClientId()}>
+                    <button type="button" className="btn btn-secondary settings-btn" onClick={() => void handleSaveClientId()}>
                       Save ID
                     </button>
                   </div>
                 </div>
+              </section>
 
-                <p style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                  Web OAuth tokens expire after ~1 hour and show “Reconnect”. Local edits always save immediately to encrypted IndexedDB.
-                </p>
-              </div>
-
-              <div className="card-subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <div>
-                    <strong>Two-Device Offline Sync Simulator</strong>
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                      Runs an isolated two-device offline edit, recovery restore, and Yjs CRDT merge self-test.
+              <section className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Offline Sync Self-Test</div>
+                    <div className="settings-row-desc">
+                      Runs an isolated two-device offline edit, recovery restore, and Yjs CRDT merge check.
                     </div>
                   </div>
                   <button
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="btn btn-secondary btn-sm settings-btn"
                     disabled={simRunning}
                     onClick={() => void handleRunSimulator()}
                   >
@@ -597,19 +589,21 @@ export const SettingsModal: React.FC = () => {
                 </div>
 
                 {simError && (
-                  <div className="notice-banner danger">
-                    <AlertTriangle size={16} />
-                    <span>{simError}</span>
+                  <div className="settings-inline-notice">
+                    <div className="notice-banner danger">
+                      <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 1 }} />
+                      <span>{simError}</span>
+                    </div>
                   </div>
                 )}
 
                 {simResults && (
-                  <div className="row-list">
+                  <div className="settings-sublist">
                     {simResults.map((step) => (
-                      <div key={step.name} className="row-item" style={{ padding: '8px 10px' }}>
-                        <div>
-                          <div style={{ fontWeight: 600, fontSize: '0.875rem' }}>{step.name}</div>
-                          <div style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>{step.detail}</div>
+                      <div key={step.name} className="settings-subrow">
+                        <div className="settings-row-info">
+                          <div className="settings-row-title" style={{ fontSize: '0.88rem' }}>{step.name}</div>
+                          <div className="settings-row-desc">{step.detail}</div>
                         </div>
                         <span className={`badge ${step.passed ? 'badge-sage' : 'badge-danger'}`}>
                           {step.passed ? 'PASS' : 'FAIL'}
@@ -618,28 +612,39 @@ export const SettingsModal: React.FC = () => {
                     ))}
                   </div>
                 )}
-              </div>
+              </section>
             </div>
           )}
 
           {/* SECURITY */}
           {tab === 'security' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div className="card-subtle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                <div>
-                  <div style={{ fontWeight: 600 }}>Vault metadata</div>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }} className="mono">
-                    Epoch {vaultMetadata?.keyEpoch ?? 1} · Device {deviceId}
+            <div className="settings-stack">
+              <section className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Vault Status</div>
+                    <div className="settings-row-desc mono">
+                      Epoch {vaultMetadata?.keyEpoch ?? 1} · {deviceId}
+                    </div>
                   </div>
+                  <button type="button" className="btn btn-secondary btn-sm settings-btn" onClick={lockVault}>
+                    <Lock size={14} />
+                    <span>Lock now</span>
+                  </button>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <label htmlFor="autolock-select" style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                    Auto-lock:
-                  </label>
+
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <label className="settings-row-title" htmlFor="autolock-select">
+                      Auto-lock timer
+                    </label>
+                    <div className="settings-row-desc">
+                      Automatically lock the vault after inactivity.
+                    </div>
+                  </div>
                   <select
                     id="autolock-select"
-                    className="select"
-                    style={{ width: 'auto', padding: '5px 10px' }}
+                    className="select settings-select"
                     value={settings.autoLockMinutes}
                     onChange={(e) => void updateSettings({ autoLockMinutes: Number(e.target.value) })}
                   >
@@ -650,247 +655,316 @@ export const SettingsModal: React.FC = () => {
                     <option value={60}>60 min</option>
                     <option value={0}>Never</option>
                   </select>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={lockVault}>
-                    <Lock size={14} />
-                    <span>Lock now</span>
-                  </button>
                 </div>
-              </div>
+              </section>
 
-              <form onSubmit={handleChangePassphrase} className="card-subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <strong>Change passphrase</strong>
-                <div className="grid-3">
-                  <input
-                    type="password"
-                    className="input"
-                    placeholder="Current passphrase"
-                    value={currPass}
-                    onChange={(e) => setCurrPass(e.target.value)}
-                  />
-                  <input
-                    type="password"
-                    className="input"
-                    placeholder="New passphrase (8+ chars)"
-                    value={newPass}
-                    onChange={(e) => setNewPass(e.target.value)}
-                  />
-                  <input
-                    type="password"
-                    className="input"
-                    placeholder="Confirm new passphrase"
-                    value={confirmPass}
-                    onChange={(e) => setConfirmPass(e.target.value)}
-                  />
-                </div>
-                <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                  <button type="submit" className="btn btn-primary btn-sm" disabled={changingPass}>
-                    <Check size={14} />
-                    <span>{changingPass ? 'Updating…' : 'Update passphrase'}</span>
-                  </button>
-                </div>
-              </form>
-
-              <form onSubmit={handleRotateKey} className="card-subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <KeyRound size={16} style={{ color: 'var(--terracotta)' }} />
-                  <strong>Rotate Data Key (keyEpoch + 1)</strong>
-                </div>
-                <p style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                  Changing your passphrase alone does not revoke a lost device that already holds the data key.
-                  Rotating generates a new 256-bit data key, re-encrypts all records, and issues a new recovery key.
-                </p>
-                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-                  <input
-                    type="password"
-                    className="input"
-                    style={{ flex: '1 1 200px' }}
-                    placeholder="Enter current passphrase to rotate…"
-                    value={rotatePass}
-                    onChange={(e) => setRotatePass(e.target.value)}
-                  />
-                  <button type="submit" className="btn btn-accent btn-sm" disabled={rotating}>
-                    {rotating ? 'Rotating…' : 'Rotate Data Key'}
-                  </button>
-                </div>
-
-                {rotatedInfo && (
-                  <div className="notice-banner sage" style={{ flexDirection: 'column', gap: 6 }}>
-                    <strong>New Recovery Key (Epoch {rotatedInfo.keyEpoch}) — save this now:</strong>
-                    <div className="recovery-box" style={{ width: '100%' }}>
-                      {rotatedInfo.recoveryKey}
+              <section className="settings-card">
+                <form onSubmit={handleChangePassphrase} className="settings-row settings-row-col">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Change passphrase</div>
+                    <div className="settings-row-desc">
+                      Re-wraps your vault key locally with a new passphrase (8+ characters).
                     </div>
                   </div>
-                )}
-              </form>
+                  <div className="settings-form-grid">
+                    <label className="field-group">
+                      <span className="field-label">Current passphrase</span>
+                      <input
+                        type="password"
+                        className="input settings-input"
+                        autoComplete="current-password"
+                        placeholder="Current passphrase"
+                        value={currPass}
+                        onChange={(e) => setCurrPass(e.target.value)}
+                      />
+                    </label>
+                    <label className="field-group">
+                      <span className="field-label">New passphrase</span>
+                      <input
+                        type="password"
+                        className="input settings-input"
+                        autoComplete="new-password"
+                        placeholder="8+ characters"
+                        value={newPass}
+                        onChange={(e) => setNewPass(e.target.value)}
+                      />
+                    </label>
+                    <label className="field-group">
+                      <span className="field-label">Confirm new</span>
+                      <input
+                        type="password"
+                        className="input settings-input"
+                        autoComplete="new-password"
+                        placeholder="Repeat passphrase"
+                        value={confirmPass}
+                        onChange={(e) => setConfirmPass(e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <div className="settings-form-footer">
+                    <button type="submit" className="btn btn-primary settings-btn" disabled={changingPass}>
+                      <Check size={15} />
+                      <span>{changingPass ? 'Updating…' : 'Update passphrase'}</span>
+                    </button>
+                  </div>
+                </form>
+
+                <form onSubmit={handleRotateKey} className="settings-row settings-row-col">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title-line">
+                      <KeyRound size={15} style={{ color: 'var(--terracotta)' }} />
+                      <span className="settings-row-title">Rotate Data Key</span>
+                    </div>
+                    <div className="settings-row-desc">
+                      Generates a new 256-bit key, re-encrypts all records, and issues a fresh recovery key to revoke any lost device.
+                    </div>
+                  </div>
+                  <div className="settings-inline-form">
+                    <input
+                      type="password"
+                      className="input settings-input"
+                      autoComplete="current-password"
+                      placeholder="Current passphrase to confirm"
+                      value={rotatePass}
+                      onChange={(e) => setRotatePass(e.target.value)}
+                    />
+                    <button type="submit" className="btn btn-accent settings-btn" disabled={rotating}>
+                      {rotating ? 'Rotating…' : 'Rotate Key'}
+                    </button>
+                  </div>
+                  {rotatedInfo && (
+                    <div className="notice-banner sage" style={{ flexDirection: 'column', gap: 6, width: '100%' }}>
+                      <strong>New Recovery Key (Epoch {rotatedInfo.keyEpoch}) — save this now:</strong>
+                      <div className="recovery-box" style={{ width: '100%' }}>
+                        {rotatedInfo.recoveryKey}
+                      </div>
+                    </div>
+                  )}
+                </form>
+              </section>
             </div>
           )}
 
           {/* BACKUPS & PORTABLE EXPORTS */}
           {tab === 'backups' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div className="card-subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
-                  <div>
-                    <strong>Encrypted Vault Backup</strong>
-                    <div style={{ fontSize: '0.8125rem', color: 'var(--text-secondary)' }}>
-                      Contains your encrypted records and wrapped key metadata.
-                      {settings.lastBackupAt ? ` Last backup: ${new Date(settings.lastBackupAt).toLocaleString()}` : ''}
+            <div className="settings-stack">
+              <section className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Encrypted Vault Backup</div>
+                    <div className="settings-row-desc">
+                      Encrypted records and wrapped key metadata.
+                      {settings.lastBackupAt
+                        ? ` Last backup: ${new Date(settings.lastBackupAt).toLocaleString()}`
+                        : ' No backup downloaded yet.'}
                     </div>
                   </div>
-                  <button type="button" className="btn btn-primary btn-sm" onClick={() => void handleDownloadEncryptedBackup()}>
+                  <button
+                    type="button"
+                    className="btn btn-primary btn-sm settings-btn"
+                    onClick={() => void handleDownloadEncryptedBackup()}
+                  >
                     <Download size={14} />
-                    <span>Download encrypted backup</span>
+                    <span>Download backup</span>
                   </button>
                 </div>
 
-                <hr className="divider" />
-
-                <form onSubmit={handleRestoreBackup} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <strong style={{ fontSize: '0.875rem' }}>Restore from encrypted backup file</strong>
-                  <div className="grid-3">
-                    <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', justifyContent: 'flex-start' }}>
-                      <Upload size={14} />
-                      <span>{restoreFileName || 'Choose .json backup…'}</span>
-                      <input type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleSelectRestoreFile} />
-                    </label>
-                    <select
-                      aria-label="Restore credential type"
-                      className="select"
-                      value={restoreMode}
-                      onChange={(e) => setRestoreMode(e.target.value as 'passphrase' | 'recovery')}
-                    >
-                      <option value="passphrase">Unlock with Passphrase</option>
-                      <option value="recovery">Unlock with Recovery Key</option>
-                    </select>
-                    <input
-                      type="password"
-                      className="input"
-                      placeholder={restoreMode === 'passphrase' ? 'Backup passphrase' : 'Recovery key'}
-                      value={restoreCred}
-                      onChange={(e) => setRestoreCred(e.target.value)}
-                    />
+                <form onSubmit={handleRestoreBackup} className="settings-row settings-row-col">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Restore from backup file</div>
+                    <div className="settings-row-desc">
+                      Select an encrypted <code>.json</code> backup and unlock it with its passphrase or recovery key.
+                    </div>
                   </div>
-                  <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-                    <button type="submit" className="btn btn-secondary btn-sm" disabled={restoring || !restoreJson}>
+
+                  <div className="settings-form-grid">
+                    <label className="field-group">
+                      <span className="field-label">Backup file</span>
+                      <label className="settings-file-picker">
+                        <Upload size={15} style={{ flexShrink: 0 }} />
+                        <span className="settings-file-name">{restoreFileName || 'Choose .json file…'}</span>
+                        <input
+                          type="file"
+                          accept=".json,application/json"
+                          style={{ display: 'none' }}
+                          onChange={handleSelectRestoreFile}
+                        />
+                      </label>
+                    </label>
+                    <label className="field-group">
+                      <span className="field-label">Unlock method</span>
+                      <select
+                        aria-label="Restore credential type"
+                        className="select settings-input"
+                        value={restoreMode}
+                        onChange={(e) => setRestoreMode(e.target.value as 'passphrase' | 'recovery')}
+                      >
+                        <option value="passphrase">Passphrase</option>
+                        <option value="recovery">Recovery Key</option>
+                      </select>
+                    </label>
+                    <label className="field-group">
+                      <span className="field-label">
+                        {restoreMode === 'passphrase' ? 'Backup passphrase' : 'Recovery key'}
+                      </span>
+                      <input
+                        type="password"
+                        className="input settings-input"
+                        placeholder={restoreMode === 'passphrase' ? 'Enter passphrase' : 'Enter recovery key'}
+                        value={restoreCred}
+                        onChange={(e) => setRestoreCred(e.target.value)}
+                      />
+                    </label>
+                  </div>
+
+                  <div className="settings-form-footer">
+                    <button
+                      type="submit"
+                      className="btn btn-secondary settings-btn"
+                      disabled={restoring || !restoreJson}
+                    >
                       {restoring ? 'Restoring…' : 'Restore backup'}
                     </button>
                   </div>
                 </form>
-              </div>
+              </section>
 
-              <div className="card-subtle" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <strong>Portable Unencrypted Exports</strong>
-                <div className="notice-banner warning">
-                  <AlertTriangle size={17} style={{ flexShrink: 0 }} />
-                  <span>
-                    <strong>Warning:</strong> JSON, CSV, Markdown, and .ics exports are <strong>unencrypted plaintext</strong>.
-                    Anyone who opens these files can read your data without your passphrase.
-                  </span>
+              <section className="settings-card">
+                <div className="settings-row settings-row-col">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Portable Unencrypted Exports</div>
+                    <div className="settings-row-desc">
+                      Plaintext files readable without your passphrase. Store them carefully.
+                    </div>
+                  </div>
+                  <div className="settings-export-grid">
+                    <button
+                      type="button"
+                      className="settings-export-btn"
+                      onClick={() => {
+                        downloadTextFile(`max-export-${today}.json`, exportAllToJson(records), 'application/json');
+                        pushToast('Exported unencrypted JSON.', 'default');
+                      }}
+                    >
+                      <Download size={15} />
+                      <div>
+                        <div className="settings-export-name">All records</div>
+                        <div className="settings-export-ext">.json</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className="settings-export-btn"
+                      onClick={() => {
+                        downloadTextFile(
+                          `max-money-${today}.csv`,
+                          exportTransactionsToCsv(transactions, accounts),
+                          'text/csv;charset=utf-8',
+                        );
+                        pushToast('Exported unencrypted CSV.', 'default');
+                      }}
+                    >
+                      <Download size={15} />
+                      <div>
+                        <div className="settings-export-name">Money</div>
+                        <div className="settings-export-ext">.csv</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className="settings-export-btn"
+                      onClick={() => {
+                        downloadTextFile(
+                          `max-writing-${today}.md`,
+                          exportWritingBundleMarkdown(notes, journals),
+                          'text/markdown;charset=utf-8',
+                        );
+                        pushToast('Exported unencrypted Markdown.', 'default');
+                      }}
+                    >
+                      <Download size={15} />
+                      <div>
+                        <div className="settings-export-name">Notes &amp; Journal</div>
+                        <div className="settings-export-ext">.md</div>
+                      </div>
+                    </button>
+                    <button
+                      type="button"
+                      className="settings-export-btn"
+                      onClick={() => {
+                        downloadTextFile(
+                          `max-calendar-${today}.ics`,
+                          exportEventsToIcs(events, tasks),
+                          'text/calendar;charset=utf-8',
+                        );
+                        pushToast('Exported unencrypted .ics calendar.', 'default');
+                      }}
+                    >
+                      <Download size={15} />
+                      <div>
+                        <div className="settings-export-name">Calendar</div>
+                        <div className="settings-export-ext">.ics</div>
+                      </div>
+                    </button>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      downloadTextFile(`max-export-${today}.json`, exportAllToJson(records), 'application/json');
-                      pushToast('Exported unencrypted JSON.', 'default');
-                    }}
-                  >
-                    <Download size={14} />
-                    <span>All records (.json)</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      downloadTextFile(
-                        `max-money-${today}.csv`,
-                        exportTransactionsToCsv(transactions, accounts),
-                        'text/csv;charset=utf-8',
-                      );
-                      pushToast('Exported unencrypted CSV.', 'default');
-                    }}
-                  >
-                    <Download size={14} />
-                    <span>Money (.csv)</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      downloadTextFile(
-                        `max-writing-${today}.md`,
-                        exportWritingBundleMarkdown(notes, journals),
-                        'text/markdown;charset=utf-8',
-                      );
-                      pushToast('Exported unencrypted Markdown.', 'default');
-                    }}
-                  >
-                    <Download size={14} />
-                    <span>Notes &amp; Journal (.md)</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => {
-                      downloadTextFile(
-                        `max-calendar-${today}.ics`,
-                        exportEventsToIcs(events, tasks),
-                        'text/calendar;charset=utf-8',
-                      );
-                      pushToast('Exported unencrypted .ics calendar.', 'default');
-                    }}
-                  >
-                    <Download size={14} />
-                    <span>Calendar (.ics)</span>
-                  </button>
-                </div>
-              </div>
+              </section>
             </div>
           )}
 
           {/* PREFERENCES */}
           {tab === 'preferences' && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div className="card-subtle">
-                <strong style={{ display: 'block', marginBottom: 4 }}>Appearance &amp; Theme</strong>
-                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
-                  Syncs across PC, Android, and iOS.
+            <div className="settings-stack">
+              <section className="settings-card">
+                <div className="settings-row settings-row-col">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Appearance &amp; Theme</div>
+                    <div className="settings-row-desc">
+                      Synced across PC, Android, and iOS.
+                    </div>
+                  </div>
+                  <div className="theme-picker-grid" role="radiogroup" aria-label="Theme">
+                    {THEME_OPTIONS.map((t) => {
+                      const active =
+                        settings.theme === t.id ||
+                        (t.id === 'indigo-light' && settings.theme === 'light');
+                      return (
+                        <button
+                          key={t.id}
+                          type="button"
+                          role="radio"
+                          aria-checked={active}
+                          className={`theme-swatch-card ${active ? 'active' : ''}`}
+                          onClick={() => void updateSettings({ theme: t.id })}
+                        >
+                          <div className="theme-swatch-preview" style={{ background: t.bg }}>
+                            <span className="theme-swatch-bar" style={{ background: t.card }} />
+                            <span className="theme-swatch-dot" style={{ background: t.accent }} />
+                          </div>
+                          <div className="theme-swatch-text">
+                            <div className="theme-swatch-label">{t.label}</div>
+                            <div className="theme-swatch-desc">{t.desc}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
-                <div className="theme-picker-grid" role="radiogroup" aria-label="Theme">
-                  {THEME_OPTIONS.map((t) => {
-                    const active =
-                      settings.theme === t.id ||
-                      (t.id === 'indigo-light' && settings.theme === 'light');
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={active}
-                        className={`theme-swatch-card ${active ? 'active' : ''}`}
-                        onClick={() => void updateSettings({ theme: t.id })}
-                      >
-                        <div className="theme-swatch-preview" style={{ background: t.bg }}>
-                          <span className="theme-swatch-bar" style={{ background: t.card }} />
-                          <span className="theme-swatch-dot" style={{ background: t.accent }} />
-                        </div>
-                        <div>
-                          <div className="theme-swatch-label">{t.label}</div>
-                          <div className="theme-swatch-desc">{t.desc}</div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              </section>
 
-              <div className="grid-2">
-                <div className="card-subtle field-group">
-                  <label className="field-label" htmlFor="pref-currency">Default currency</label>
+              <section className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <label className="settings-row-title" htmlFor="pref-currency">
+                      Default currency
+                    </label>
+                    <div className="settings-row-desc">
+                      Used for new accounts, budgets, and monthly summaries.
+                    </div>
+                  </div>
                   <select
                     id="pref-currency"
-                    className="select"
+                    className="select settings-select"
                     value={settings.defaultCurrency}
                     onChange={(e) => void updateSettings({ defaultCurrency: e.target.value })}
                   >
@@ -899,94 +973,134 @@ export const SettingsModal: React.FC = () => {
                     ))}
                   </select>
                 </div>
-              </div>
 
-              <div className="card-subtle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                <div>
-                  <strong>Reminders</strong>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    Android APK schedules exact local notifications; web shows in-app alerts while open and missed items on launch.
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Reminders</div>
+                    <div className="settings-row-desc">
+                      Exact local notifications on Android; in-app alerts on web.
+                    </div>
+                  </div>
+                  <div className="settings-actions">
+                    <button
+                      type="button"
+                      role="switch"
+                      aria-checked={settings.remindersEnabled}
+                      aria-label="Toggle reminders"
+                      className={`settings-switch ${settings.remindersEnabled ? 'on' : ''}`}
+                      onClick={() => void updateSettings({ remindersEnabled: !settings.remindersEnabled })}
+                    >
+                      <span className="settings-switch-thumb" />
+                    </button>
+                    <button type="button" className="btn btn-secondary btn-sm settings-btn" onClick={() => void testNotification()}>
+                      <Bell size={14} />
+                      <span>Test</span>
+                    </button>
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                  <label style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontSize: '0.875rem' }}>
-                    <input
-                      type="checkbox"
-                      checked={settings.remindersEnabled}
-                      onChange={(e) => void updateSettings({ remindersEnabled: e.target.checked })}
-                    />
-                    Enabled
-                  </label>
-                  <button type="button" className="btn btn-secondary btn-sm" onClick={() => void testNotification()}>
-                    <Bell size={14} />
-                    <span>Test reminder</span>
+
+                <div className="settings-row settings-row-col">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Today Widgets</div>
+                    <div className="settings-row-desc">
+                      Choose what appears on your Today screen.
+                    </div>
+                  </div>
+                  <div className="settings-chip-wrap">
+                    {WIDGET_OPTIONS.map((w) => {
+                      const active = settings.dashboardWidgets.includes(w.id);
+                      return (
+                        <button
+                          key={w.id}
+                          type="button"
+                          className={`chip settings-chip ${active ? 'active' : ''}`}
+                          onClick={() => toggleWidget(w.id)}
+                        >
+                          {active && <Check size={13} />}
+                          <span>{w.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </section>
+
+              <section className="settings-card">
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Software Update</div>
+                    <div className="settings-row-desc">
+                      {needUpdate
+                        ? `New version available (current v${__APP_VERSION__}).`
+                        : `MAX OS v${__APP_VERSION__} is up to date.`}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className={needUpdate ? 'btn btn-accent btn-sm settings-btn' : 'btn btn-secondary btn-sm settings-btn'}
+                    onClick={() => {
+                      if (needUpdate) {
+                        updateApp();
+                      } else {
+                        pushToast('Checking for latest update…', 'default');
+                        if ('serviceWorker' in navigator) {
+                          void navigator.serviceWorker.getRegistration().then((reg) => {
+                            if (reg) void reg.update();
+                          });
+                        }
+                      }
+                    }}
+                  >
+                    <RefreshCw size={14} />
+                    <span>{needUpdate ? 'Update' : 'Check'}</span>
                   </button>
                 </div>
-              </div>
 
-              <div className="card-subtle">
-                <strong style={{ display: 'block', marginBottom: 8 }}>Today Dashboard Widgets</strong>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                  {WIDGET_OPTIONS.map((w) => {
-                    const active = settings.dashboardWidgets.includes(w.id);
-                    return (
-                      <button
-                        key={w.id}
-                        type="button"
-                        className={`chip ${active ? 'active' : ''}`}
-                        onClick={() => toggleWidget(w.id)}
-                      >
-                        {w.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="card-subtle" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <div>
-                  <strong>Modules &amp; Onboarding</strong>
-                  <p className="muted" style={{ fontSize: '0.82rem', margin: '2px 0 0' }}>
-                    Replay the guided setup to toggle modules, notifications, and banking rules.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    void updateSettings({ onboardingCompleted: false });
-                    setSettingsOpen(false);
-                  }}
-                >
-                  Replay Onboarding Tour
-                </button>
-              </div>
-
-              <div className="card-subtle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-                <div>
-                  <strong>Weekly &amp; Monthly Review + PDF Report</strong>
-                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                    Reflect on tasks, habits, money, and writing with one-click print/PDF export.
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Onboarding Tour</div>
+                    <div className="settings-row-desc">
+                      Replay guided setup for modules and banking rules.
+                    </div>
                   </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm settings-btn"
+                    onClick={() => {
+                      void updateSettings({ onboardingCompleted: false });
+                      setSettingsOpen(false);
+                    }}
+                  >
+                    Replay
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  onClick={() => {
-                    setSettingsOpen(false);
-                    setReviewReportOpen(true);
-                  }}
-                >
-                  <FileBarChart2 size={14} />
-                  <span>Open review</span>
-                </button>
-              </div>
+
+                <div className="settings-row">
+                  <div className="settings-row-info">
+                    <div className="settings-row-title">Weekly &amp; Monthly Review</div>
+                    <div className="settings-row-desc">
+                      Summary of tasks, habits, money, and PDF export.
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-secondary btn-sm settings-btn"
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      setReviewReportOpen(true);
+                    }}
+                  >
+                    <FileBarChart2 size={14} />
+                    <span>Open</span>
+                  </button>
+                </div>
+              </section>
             </div>
           )}
         </div>
 
-        <div className="modal-footer">
-          <button type="button" className="btn btn-primary" onClick={() => setSettingsOpen(false)}>
+        <div className="settings-footer">
+          <button type="button" className="btn btn-primary settings-done-btn" onClick={() => setSettingsOpen(false)}>
             Done
           </button>
         </div>
