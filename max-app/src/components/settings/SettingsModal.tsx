@@ -270,6 +270,10 @@ export const SettingsModal: React.FC = () => {
   const [restoreCred, setRestoreCred] = useState('');
   const [restoring, setRestoring] = useState(false);
 
+  // Swipe down to dismiss Settings sheet (MUST stay before early return!)
+  const [sheetDragY, setSheetDragY] = useState(0);
+  const sheetStartRef = React.useRef<number | null>(null);
+
   if (!settingsOpen) return null;
 
   const today = todayPlainDate();
@@ -389,10 +393,6 @@ export const SettingsModal: React.FC = () => {
         : syncStatus === 'Reconnect'
           ? 'var(--terracotta)'
           : 'var(--text-muted)';
-
-  // Swipe down to dismiss Settings sheet
-  const [sheetDragY, setSheetDragY] = useState(0);
-  const sheetStartRef = React.useRef<number | null>(null);
 
   const handleHeaderPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     sheetStartRef.current = e.clientY;
