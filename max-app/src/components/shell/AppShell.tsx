@@ -149,7 +149,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </button>
 
         <nav className="sidebar-nav">
-          {NAV_ITEMS.map(({ id, label, icon: Icon, color }) => (
+          {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -157,15 +157,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               aria-current={activeTab === id ? 'page' : undefined}
               onClick={() => setActiveTab(id)}
             >
-              <span
-                className="apple-nav-badge"
-                style={{
-                  background: activeTab === id ? color : `${color}22`,
-                  color: activeTab === id ? '#FFFFFF' : color,
-                }}
-              >
-                <Icon size={15} />
-              </span>
+              <Icon size={17} />
               <span>{label}</span>
             </button>
           ))}
@@ -227,6 +219,20 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           </div>
 
           <div className="topbar-actions">
+            <button
+              type="button"
+              className="btn-icon"
+              onClick={() => openQuickAdd()}
+              aria-label="Quick Add"
+              title="Quick Add (N)"
+              style={{
+                border: '1px solid var(--border-subtle)',
+                background: 'var(--bg-surface)',
+              }}
+            >
+              <Plus size={17} />
+            </button>
+
             <button
               type="button"
               className="btn btn-secondary btn-sm desktop-only"
@@ -363,7 +369,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </main>
       </div>
 
-      {/* Mobile Bottom Navigation (Apple 5-slot bar with centered +) */}
+      {/* Mobile Bottom Navigation (Minimal 4-tab bar) */}
       <nav className="mobile-nav no-print" aria-label="Mobile navigation">
         <button
           type="button"
@@ -371,8 +377,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           aria-current={activeTab === 'today' ? 'page' : undefined}
           onClick={() => setActiveTab('today')}
         >
-          <Sun size={20} />
-          <span>Home</span>
+          <Sun size={19} />
+          <span>Today</span>
         </button>
 
         <button
@@ -381,17 +387,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           aria-current={activeTab === 'plan' ? 'page' : undefined}
           onClick={() => setActiveTab('plan')}
         >
-          <CheckSquare size={20} />
+          <CheckSquare size={19} />
           <span>Plan</span>
-        </button>
-
-        <button
-          type="button"
-          className="mobile-nav-add"
-          aria-label="Quick Add"
-          onClick={() => openQuickAdd()}
-        >
-          <Plus size={22} />
         </button>
 
         <button
@@ -400,7 +397,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           aria-current={activeTab === 'money' ? 'page' : undefined}
           onClick={() => setActiveTab('money')}
         >
-          <Wallet size={20} />
+          <Wallet size={19} />
           <span>Money</span>
         </button>
 
@@ -410,7 +407,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           aria-current={activeTab === 'library' ? 'page' : undefined}
           onClick={() => setActiveTab('library')}
         >
-          <BookOpen size={20} />
+          <BookOpen size={19} />
           <span>Notes</span>
         </button>
       </nav>

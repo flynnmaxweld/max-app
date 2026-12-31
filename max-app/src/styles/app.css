@@ -731,21 +731,19 @@ p {
 
   .mobile-nav {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     align-items: center;
     position: fixed;
-    left: max(14px, env(safe-area-inset-left));
-    right: max(14px, env(safe-area-inset-right));
-    bottom: calc(10px + env(safe-area-inset-bottom));
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 40;
-    background: rgba(28, 28, 30, 0.82);
-    backdrop-filter: blur(28px) saturate(180%);
-    -webkit-backdrop-filter: blur(28px) saturate(180%);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    border-radius: 9999px;
-    padding: 6px 10px;
-    min-height: 60px;
-    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    background: rgba(0, 0, 0, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid var(--border-subtle);
+    padding: 4px max(8px, env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+    min-height: calc(56px + env(safe-area-inset-bottom));
   }
 
   .mobile-nav-add {
@@ -1640,4 +1638,74 @@ h1, h2, h3, .section-title {
 
 .card {
   border-radius: 20px;
+}
+
+/* ── Swiss / Linear Minimalist Override (Cardless 1px Hairline System) ── */
+.sidebar {
+  background: #000000 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+.topbar {
+  background: rgba(0, 0, 0, 0.92) !important;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.nav-item.active {
+  background: var(--bg-subtle) !important;
+  color: #FFFFFF !important;
+}
+
+.card,
+.card-subtle {
+  background: transparent !important;
+  border: none !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 16px 0 !important;
+}
+
+.list-row {
+  min-height: 48px;
+  padding: 10px 0 !important;
+  border-bottom: 1px solid var(--border-subtle);
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+.list-row:last-child {
+  border-bottom: none;
+}
+
+.modal-dialog,
+.vault-card {
+  background: #0A0A0C !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--border-strong) !important;
+  border-radius: 14px !important;
+}
+
+.mobile-nav-btn.active {
+  color: #FFFFFF !important;
+}
+
+.swiss-stat-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.swiss-stat-strip strong {
+  color: var(--text-primary);
+  font-weight: 600;
 }
