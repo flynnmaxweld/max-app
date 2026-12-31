@@ -1,4 +1,4 @@
-﻿@import './tokens.css';
+@import './tokens.css';
 
 /* Enhanced Entry Animations */
 @keyframes fade-in-scale {
@@ -1585,5 +1585,45 @@ input[type='checkbox']:checked {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Zen Typography (Bear / iA Writer) + Mobile-Native Polish ── */
+.page-container {
+  max-width: 680px;
+}
+
+.topbar {
+  border-bottom: none;
+  background: rgba(25, 25, 25, 0.88);
+}
+
+.main-scroll {
+  padding-top: 20px;
+  padding-left: max(20px, env(safe-area-inset-left));
+  padding-right: max(20px, env(safe-area-inset-right));
+}
+
+.card,
+.card-subtle,
+.list-row {
+  border-bottom: none;
+}
+
+.card {
+  padding: 20px 0;
+}
+
+.card + .card {
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* Mobile-native: gate hover states so touch taps never stick */
+@media (hover: none), (pointer: coarse) {
+  .btn:hover,
+  .btn-icon:hover,
+  .nav-item:hover,
+  .list-row:hover {
+    background: transparent;
   }
 }

@@ -204,36 +204,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <h1 className="topbar-title">{TAB_TITLES[activeTab]}</h1>
           </div>
 
-          <div className="topbar-actions">
-            <button
-              type="button"
-              className="btn-icon"
-              onClick={() => openQuickAdd()}
-              aria-label="Quick Add"
-              title="Quick Add (N)"
-              style={{
-                border: '1px solid var(--border-subtle)',
-                background: 'var(--bg-surface)',
-              }}
-            >
-              <Plus size={17} />
-            </button>
-
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm desktop-only"
-              onClick={() => setCommandPaletteOpen(true)}
-              aria-label="Open command palette"
-            >
-              <Search size={14} />
-              <span>Jump</span>
-              <kbd style={{ fontSize: '0.72rem', color: 'var(--text-muted)' }}>⌘K</kbd>
-            </button>
+          <div className="topbar-actions" style={{ gap: 2 }}>
+            {syncStatus !== 'Synced' && syncStatus !== 'Saved on device' && (
+              <button
+                type="button"
+                className="btn-icon"
+                onClick={handleSyncPillClick}
+                title={`Sync status: ${syncStatus}`}
+                aria-label={`Sync status: ${syncStatus}`}
+              >
+                <span className={`sync-dot ${syncDotClass}`} aria-hidden="true" />
+              </button>
+            )}
 
             {conflicts.length > 0 && (
               <button
                 type="button"
-                className="badge badge-terracotta"
+                className="badge"
                 onClick={() => setConflictModalOpen(true)}
                 title="Review unresolved sync conflicts"
               >
@@ -244,32 +231,23 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
 
             <button
               type="button"
-              className="sync-pill"
-              onClick={handleSyncPillClick}
-              title={
-                syncStatus === 'Reconnect'
-                  ? 'Reconnect Google Drive to sync'
-                  : 'Click to sync now'
-              }
+              className="btn-icon"
+              onClick={() => openQuickAdd()}
+              aria-label="Quick Add"
+              title="Quick Add (N)"
             >
-              <span className={`sync-dot ${syncDotClass}`} aria-hidden="true" />
-              <span>{syncStatus}</span>
-              <RefreshCw size={12} style={{ opacity: 0.7 }} />
+              <Plus size={19} />
             </button>
 
             <div className="menu-anchor" ref={menuRef}>
               <button
                 type="button"
                 className="btn-icon"
-                aria-label="Profile and settings menu"
+                aria-label="Menu"
                 aria-expanded={profileMenuOpen}
                 onClick={() => setProfileMenuOpen((v) => !v)}
-                style={{
-                  border: '1px solid var(--border-subtle)',
-                  background: 'var(--bg-surface)',
-                }}
               >
-                <User size={17} />
+                <User size={18} />
               </button>
 
               {profileMenuOpen && (
