@@ -82,42 +82,51 @@
 [data-theme='dark'] {
   color-scheme: dark;
 
-  --bg-app: #171816;
-  --bg-surface: #1F211D;
-  --bg-subtle: #252823;
-  --bg-elevated: #272A25;
-  --bg-hover: #2E322B;
-  --bg-active: #373C33;
-  --bg-input: #1A1C19;
+  --bg-app: #000000;
+  --bg-surface: #0A0A0C;
+  --bg-subtle: #121216;
+  --bg-elevated: #18181E;
+  --bg-hover: #202028;
+  --bg-active: #282832;
+  --bg-input: #08080A;
 
-  --text-primary: #F1EEE7;
-  --text-secondary: #AEAEA4;
-  --text-muted: #7F8076;
-  --text-on-accent: #171816;
+  --text-primary: #F5F5F7;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+  --text-on-accent: #000000;
 
-  --border-subtle: #2E312B;
-  --border-strong: #3E423A;
-  --border-focus: #7DA087;
+  --border-subtle: #1E1E24;
+  --border-strong: #2E2E38;
+  --border-focus: #38BDF8;
 
-  --sage: #7DA087;
-  --sage-hover: #8FB199;
-  --sage-soft: rgba(125, 160, 135, 0.16);
-  --terracotta: #E07855;
-  --terracotta-hover: #EC8968;
-  --terracotta-soft: rgba(224, 120, 85, 0.16);
+  /* Unique Representative Section Colours */
+  --color-tasks: #38BDF8;      /* Sky Blue */
+  --color-habits: #34D399;     /* Emerald */
+  --color-money: #FBBF24;      /* Amber Gold */
+  --color-notes: #A78BFA;      /* Violet */
+  --color-focus: #F472B6;      /* Rose Pink */
+  --color-calendar: #FB923C;   /* Orange */
+  --color-settings: #94A3B8;   /* Slate */
 
-  --status-success: #7DA087;
-  --status-success-soft: rgba(125, 160, 135, 0.16);
-  --status-warning: #D89D43;
-  --status-warning-soft: rgba(216, 157, 67, 0.16);
-  --status-danger: #DF6B64;
-  --status-danger-soft: rgba(223, 107, 100, 0.16);
-  --status-info: #7DA3B5;
-  --status-info-soft: rgba(125, 163, 181, 0.16);
+  --sage: #34D399;
+  --sage-hover: #6EE7B7;
+  --sage-soft: rgba(52, 211, 153, 0.16);
+  --terracotta: #F472B6;
+  --terracotta-hover: #F9A8D4;
+  --terracotta-soft: rgba(244, 114, 182, 0.16);
 
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.36);
-  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.5);
+  --status-success: #34D399;
+  --status-success-soft: rgba(52, 211, 153, 0.16);
+  --status-warning: #FBBF24;
+  --status-warning-soft: rgba(251, 191, 36, 0.16);
+  --status-danger: #F87171;
+  --status-danger-soft: rgba(248, 113, 113, 0.16);
+  --status-info: #38BDF8;
+  --status-info-soft: rgba(56, 189, 248, 0.16);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.8);
   --backdrop-scrim: rgba(10, 11, 10, 0.65);
 }
 

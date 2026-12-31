@@ -120,7 +120,7 @@ function applyThemeToDocument(mode: ThemeMode): void {
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const {
-    needRefresh: [needRefresh, setNeedRefresh],
+    needRefresh: [needRefresh],
     updateServiceWorker,
   } = useRegisterSW({
     onRegistered(r) {
