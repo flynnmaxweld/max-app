@@ -509,7 +509,7 @@ export const MoneyView: React.FC = () => {
   const quickCategories = txType === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
 
   return (
-    <div className="page-container">
+    <div className="ref-page-container">
       {/* Header & Actions */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 12 }}>
         <div className="pill-tabs" role="tablist" aria-label="Money sections">

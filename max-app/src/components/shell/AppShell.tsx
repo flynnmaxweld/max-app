@@ -457,7 +457,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         {/* Elevated Rounded Sheet (#161616) — houses page content, composer & mobile bottom nav */}
         <div className="ref-sheet">
           <main className="main-scroll ref-sheet-scroll">
-            <div className="page-container ref-page-container">{children}</div>
+            <div key={activeTab} className="page-container ref-page-container view-enter">{children}</div>
           </main>
 
           {/* Persistent Bottom Composer Bar (matches reference pill bar) */}

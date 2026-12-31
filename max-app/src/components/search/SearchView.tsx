@@ -184,7 +184,7 @@ export const SearchView: React.FC = () => {
   };
 
   return (
-    <div className="page-container">
+    <div className="ref-page-container">
       <section className="card" aria-label="Search unlocked vault">
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <SearchIcon size={18} style={{ color: 'var(--text-muted)', flexShrink: 0 }} />
