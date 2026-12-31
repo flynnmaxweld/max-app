@@ -8,7 +8,7 @@
 @import '@fontsource/newsreader/400-italic.css';
 
 /* ==========================================================================
-   MAX Design System — True OLED Black, White & Terracotta
+   MAX Design System — Warm Architectural Dark (Direction B)
    Single Source of Truth
    ========================================================================== */
 
@@ -19,39 +19,40 @@
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, monospace;
 
-  /* True OLED Black + Elevated Carbon Surfaces */
+  /* True OLED Black + Matte Carbon Floating Layers */
   --bg-app: #000000;
   --bg-shell: #000000;
   --bg-sheet: #000000;
-  --bg-surface: #0D0D0D;
-  --bg-composer: #141414;
-  --bg-subtle: #141414;
-  --bg-elevated: #191919;
-  --bg-hover: #1C1C1C;
-  --bg-active: #242424;
+  --bg-surface: #111111;
+  --bg-composer: #111111;
+  --bg-subtle: #181818;
+  --bg-elevated: #161616;
+  --bg-hover: #1E1E1E;
+  --bg-active: #262626;
   --bg-input: #141414;
   --bg-material: #000000;
-  --bg-modal: #0D0D0D;
+  --bg-modal: #111111;
 
-  /* Pure White Ink Hierarchy */
+  /* Crisp White + Warm Alabaster Ink */
   --text-primary: #FFFFFF;
-  --text-secondary: #C4C4C4;
-  --text-muted: #8E8E8E;
-  --text-inactive: #6E6E6E;
+  --text-secondary: #D4D4D4;
+  --text-muted: #9A9A9A;
+  --text-inactive: #7D7D7D;
   --text-on-accent: #000000;
 
-  --send-bg: #FFFFFF;
+  /* Terracotta primary action button */
+  --send-bg: #D97757;
   --send-fg: #000000;
 
-  /* Crisp 1px Monochrome Hairlines */
-  --border-sheet: #1F1F1F;
-  --border-composer: #2B2B2B;
-  --border-subtle: #1F1F1F;
-  --border-strong: #2B2B2B;
+  /* Ultra-fine 1px Borders */
+  --border-sheet: #1C1C1C;
+  --border-composer: #262626;
+  --border-subtle: #262626;
+  --border-strong: #323232;
   --border-focus: #D97757;
   --glass-rim: none;
 
-  /* Focal Terracotta Accent (sparingly used) */
+  /* Luminous Terracotta Focal Accent */
   --accent: #D97757;
   --sage: #D97757;
   --sage-hover: #E3886A;
@@ -60,7 +61,7 @@
   --terracotta-hover: #E3886A;
   --terracotta-soft: rgba(217, 119, 87, 0.14);
 
-  /* Semantic Status (restrained on OLED black) */
+  /* Semantic Status */
   --status-success: #5FB576;
   --status-success-soft: rgba(95, 181, 118, 0.14);
   --status-warning: #D9A04C;
@@ -70,31 +71,31 @@
   --status-info: #8AB4D6;
   --status-info-soft: rgba(138, 180, 214, 0.14);
 
-  /* Flat OLED Depth */
+  /* Depth */
   --shadow-sm: none;
   --shadow-md: none;
   --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.72);
   --backdrop-scrim: rgba(0, 0, 0, 0.78);
 
-  /* Geometry */
+  /* Architectural Geometry */
   --radius-xs: 6px;
-  --radius-sm: 10px;
-  --radius-md: 14px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
   --radius-lg: 20px;
   --radius-xl: 24px;
   --radius-full: 9999px;
   --touch-target: 44px;
-  --reading-width: 760px;
+  --reading-width: 720px;
   --row-min-height: 48px;
 
-  /* Apple-style Fluid Timing */
+  /* Fluid Timing */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-spring: cubic-bezier(0.18, 0.9, 0.25, 1);
   --duration-fast: 90ms;
   --duration-base: 180ms;
 
   /* Layout Chrome */
-  --sidebar-width: 220px;
+  --sidebar-width: 224px;
   --topbar-height: 52px;
-  --mobile-nav-height: 54px;
+  --mobile-nav-height: 60px;
 }

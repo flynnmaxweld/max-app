@@ -3135,3 +3135,307 @@ input[type='checkbox']:checked {
 .ref-bottom-nav-btn { flex-direction: column; gap: 2px; min-height: 52px; }
 .nav-label { font-size: 0.72rem; line-height: 1.2; }
 .minimal-empty .btn { margin-top: 10px; min-height: 44px; }
+
+/* ==========================================================================
+   Direction B — Warm Architectural Dark
+   True OLED #000 + matte carbon #111 + 1px #262626 + terracotta #D97757
+   ========================================================================== */
+
+.arch-today {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-bottom: 12px;
+}
+
+.arch-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 2px 6px;
+}
+
+.arch-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.arch-greeting {
+  font-size: clamp(2rem, 6vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+/* 2-column Bento-lite summary tiles */
+.arch-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.arch-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 174px;
+  padding: 16px 14px;
+  border-radius: 20px;
+  background: #111111;
+  border: 1px solid #262626;
+  text-align: center;
+  transition: transform var(--duration-fast) var(--ease-out), border-color var(--duration-base) var(--ease-out);
+}
+
+.arch-tile:active {
+  transform: scale(0.97);
+}
+
+.arch-card-label {
+  align-self: flex-start;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.arch-card-hint {
+  font-size: 0.75rem;
+  color: var(--terracotta);
+  font-weight: 500;
+}
+
+.arch-ring-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 84px;
+  height: 84px;
+}
+
+.arch-ring-text {
+  position: absolute;
+  font-size: 1.25rem;
+  line-height: 1;
+  color: #FFFFFF;
+}
+
+.arch-ring-text strong {
+  font-weight: 600;
+}
+
+.arch-ring-denom {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+
+.arch-spent-value {
+  font-size: clamp(1.75rem, 6vw, 2.2rem);
+  font-weight: 400;
+  color: #FFFFFF;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: auto 0;
+}
+
+.arch-tile-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Grouped matte carbon cards */
+.arch-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #111111;
+  border: 1px solid #262626;
+}
+
+.arch-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.arch-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.arch-task-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 0;
+}
+
+.arch-check {
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  border-radius: 9999px;
+  border: 1.5px solid #4A4A4A;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #000000;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 90ms var(--ease-out);
+}
+
+.arch-check:active {
+  transform: scale(0.9);
+}
+
+.arch-check.checked {
+  background: #D97757;
+  border-color: #D97757;
+}
+
+.arch-task-title {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  font-size: 0.95rem;
+  font-weight: 400;
+  color: #FFFFFF;
+  line-height: 1.35;
+}
+
+.arch-task-title.done {
+  text-decoration: line-through;
+  color: #8A8A8A;
+}
+
+.arch-task-meta.overdue {
+  font-size: 0.75rem;
+  color: #D97757;
+  white-space: nowrap;
+}
+
+.arch-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  padding: 6px 0 2px;
+}
+
+.arch-event-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 38px;
+  width: 100%;
+  text-align: left;
+  color: #FFFFFF;
+  font-size: 0.95rem;
+}
+
+.arch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: #D97757;
+  flex-shrink: 0;
+}
+
+.arch-event-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arch-habit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.arch-habit-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 14px;
+  border-radius: 9999px;
+  background: transparent;
+  border: 1px solid #2C2C2C;
+  color: #D4D4D4;
+  font-size: 0.875rem;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out), transform 90ms var(--ease-out);
+}
+
+.arch-habit-pill .arch-dot {
+  background: #4A4A4A;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.arch-habit-pill.done {
+  border-color: rgba(217, 119, 87, 0.55);
+  background: rgba(217, 119, 87, 0.12);
+  color: #FFFFFF;
+}
+
+.arch-habit-pill.done .arch-dot {
+  background: #D97757;
+}
+
+.arch-habit-pill:active {
+  transform: scale(0.96);
+}
+
+/* Match Direction B card, composer & bottom nav globally */
+.card {
+  background: #111111;
+  border: 1px solid #262626;
+  border-radius: 20px;
+}
+
+.ref-composer-wrap {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.ref-composer {
+  background: #111111;
+  border: 1px solid #262626;
+  border-radius: 9999px;
+  padding: 5px 6px;
+}
+
+.ref-composer-send {
+  background: #D97757;
+  color: #000000;
+}
+
+.ref-bottom-nav {
+  background: #0A0A0A;
+  border-top: 1px solid #1C1C1C;
+}
+
+.ref-bottom-nav-btn {
+  color: #8A8A8A;
+  background: transparent !important;
+}
+
+.ref-bottom-nav-btn.active {
+  color: #D97757;
+  background: transparent !important;
+}
