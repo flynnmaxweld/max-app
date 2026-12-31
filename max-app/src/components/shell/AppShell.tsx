@@ -6,7 +6,6 @@ import {
   Command,
   FileBarChart2,
   Lock,
-  Moon,
   Plus,
   RefreshCw,
   Search,
@@ -17,7 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
-import type { NavTab, ThemeMode } from '../../types/domain';
+import type { NavTab } from '../../types/domain';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -58,7 +57,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     conflicts,
     lockVault,
     settings,
-    updateSettings,
     toasts,
     dismissToast,
     needUpdate,
@@ -84,13 +82,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     } else {
       void syncNow();
     }
-  };
-
-  const cycleTheme = () => {
-    const order: ThemeMode[] = ['system', 'light', 'dark'];
-    const idx = order.indexOf(settings.theme);
-    const next = order[(idx + 1) % order.length];
-    void updateSettings({ theme: next });
   };
 
   const syncDotClass =
@@ -182,10 +173,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           <button type="button" className="nav-item" onClick={() => setSettingsOpen(true)}>
             <Settings size={17} />
             <span>Settings</span>
-          </button>
-          <button type="button" className="nav-item" onClick={cycleTheme}>
-            {settings.theme === 'dark' ? <Moon size={17} /> : <Sun size={17} />}
-            <span style={{ textTransform: 'capitalize' }}>Theme: {settings.theme}</span>
           </button>
           <button type="button" className="nav-item" onClick={lockVault}>
             <Lock size={17} />
@@ -332,18 +319,6 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
                   >
                     <FileBarChart2 size={15} />
                     <span>Weekly & Monthly Report</span>
-                  </button>
-                  <button
-                    type="button"
-                    className="dropdown-item"
-                    role="menuitem"
-                    onClick={() => {
-                      setProfileMenuOpen(false);
-                      cycleTheme();
-                    }}
-                  >
-                    {settings.theme === 'dark' ? <Moon size={15} /> : <Sun size={15} />}
-                    <span style={{ textTransform: 'capitalize' }}>Theme: {settings.theme}</span>
                   </button>
                   <button
                     type="button"

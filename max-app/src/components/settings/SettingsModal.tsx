@@ -29,7 +29,7 @@ import {
 import { exportEventsToIcs } from '../../services/reminders';
 import { LocalDriveSimulatorAdapter, SimulatedDriveCloud } from '../../sync/googleDriveAdapter';
 import { SyncEngine } from '../../sync/syncEngine';
-import type { AppSettings, NoteRecord, TaskRecord, ThemeMode } from '../../types/domain';
+import type { AppSettings, NoteRecord, TaskRecord } from '../../types/domain';
 
 type SettingsTab = 'sync' | 'security' | 'backups' | 'preferences';
 
@@ -835,20 +835,6 @@ export const SettingsModal: React.FC = () => {
           {tab === 'preferences' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
               <div className="grid-2">
-                <div className="card-subtle field-group">
-                  <label className="field-label" htmlFor="pref-theme">Theme</label>
-                  <select
-                    id="pref-theme"
-                    className="select"
-                    value={settings.theme}
-                    onChange={(e) => void updateSettings({ theme: e.target.value as ThemeMode })}
-                  >
-                    <option value="system">System default</option>
-                    <option value="light">Light (Warm Ivory)</option>
-                    <option value="dark">Dark (Deep Charcoal)</option>
-                  </select>
-                </div>
-
                 <div className="card-subtle field-group">
                   <label className="field-label" htmlFor="pref-currency">Default currency</label>
                   <select
