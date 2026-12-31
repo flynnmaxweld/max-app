@@ -278,58 +278,167 @@ export const TodayView: React.FC = () => {
         </button>
       </div>
 
+      {/* Apple Fitness+ Activity Rings Summary Card */}
+      {(() => {
+        const totalTodayTasks = dueTodayTasks.length + overdueTasks.length;
+        const doneTodayTasks = tasks.filter((t) => t.done && t.dueDate === today).length;
+        const taskTotal = Math.max(1, totalTodayTasks + doneTodayTasks);
+        const taskPct = Math.min(100, Math.round((doneTodayTasks / taskTotal) * 100));
+
+        const habitsDone = habits.filter((h) => h.completedDates.includes(today)).length;
+        const habitTotal = Math.max(1, habits.length);
+        const habitPct = Math.min(100, Math.round((habitsDone / habitTotal) * 100));
+
+        const focusElapsedMin = Math.round((25 * 60 - focusSeconds) / 60);
+        const focusPct = Math.min(100, Math.round((focusElapsedMin / 25) * 100));
+
+        return (
+          <section className="apple-rings-card" aria-label="Daily Activity Rings">
+            <div className="apple-rings-header">
+              <span>Daily Rings</span>
+              <span className="muted" style={{ fontSize: '0.78rem' }}>{todayFormatted}</span>
+            </div>
+            <div className="apple-rings-body">
+              <div className="apple-rings-stack" aria-hidden="true">
+                <div
+                  className="apple-ring apple-ring-outer"
+                  style={{
+                    background: `conic-gradient(#FF375F ${Math.max(6, taskPct * 3.6)}deg, rgba(255, 55, 95, 0.18) 0deg)`,
+                  }}
+                >
+                  <div className="apple-ring-cutout">
+                    <div
+                      className="apple-ring apple-ring-mid"
+                      style={{
+                        background: `conic-gradient(#92E82A ${Math.max(6, habitPct * 3.6)}deg, rgba(146, 232, 42, 0.18) 0deg)`,
+                      }}
+                    >
+                      <div className="apple-ring-cutout">
+                        <div
+                          className="apple-ring apple-ring-inner"
+                          style={{
+                            background: `conic-gradient(#00D4FF ${Math.max(6, focusPct * 3.6)}deg, rgba(0, 212, 255, 0.18) 0deg)`,
+                          }}
+                        >
+                          <div className="apple-ring-cutout" />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="apple-rings-metrics">
+                <div>
+                  <div className="apple-metric-label">Tasks</div>
+                  <div className="apple-metric-val" style={{ color: '#FF375F' }}>
+                    {doneTodayTasks}/{totalTodayTasks + doneTodayTasks} <small>DONE</small>
+                  </div>
+                </div>
+                <div>
+                  <div className="apple-metric-label">Habits</div>
+                  <div className="apple-metric-val" style={{ color: '#92E82A' }}>
+                    {habitsDone}/{habits.length} <small>TODAY</small>
+                  </div>
+                </div>
+                <div>
+                  <div className="apple-metric-label">Focus</div>
+                  <div className="apple-metric-val" style={{ color: '#00D4FF' }}>
+                    {focusElapsedMin}/25 <small>MIN</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
       {/* Apple Bento Quick-Access Grid + Focus Timer */}
       <section className="apple-home-top" aria-label="Overview and Focus">
         <div className="apple-bento-grid">
           <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('plan')}>
-            <span className="apple-row-icon" style={{ background: '#0A84FF' }}>
-              <CheckCircle2 size={17} />
-            </span>
+            <div className="apple-tile-top">
+              <span className="apple-row-icon" style={{ background: '#0A84FF' }}>
+                <CheckCircle2 size={17} />
+              </span>
+              <ChevronRight size={16} className="muted" />
+            </div>
             <div className="apple-bento-title">Tasks</div>
-            <div className="apple-bento-sub">{dueTodayTasks.length + overdueTasks.length} pending</div>
+            <div className="apple-bento-num" style={{ color: '#0A84FF' }}>
+              {dueTodayTasks.length + overdueTasks.length}
+            </div>
+            <div className="apple-bento-sub">pending today</div>
           </button>
 
           <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('plan')}>
-            <span className="apple-row-icon" style={{ background: '#30D158' }}>
-              <Flame size={17} />
-            </span>
+            <div className="apple-tile-top">
+              <span className="apple-row-icon" style={{ background: '#92E82A', color: '#000000' }}>
+                <Flame size={17} />
+              </span>
+              <ChevronRight size={16} className="muted" />
+            </div>
             <div className="apple-bento-title">Habits</div>
-            <div className="apple-bento-sub">{habits.length} active</div>
+            <div className="apple-bento-num" style={{ color: '#92E82A' }}>
+              {habits.length}
+            </div>
+            <div className="apple-bento-sub">active routines</div>
           </button>
 
           <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('money')}>
-            <span className="apple-row-icon" style={{ background: '#FFD60A', color: '#000000' }}>
-              <Wallet size={17} />
-            </span>
+            <div className="apple-tile-top">
+              <span className="apple-row-icon" style={{ background: '#FFD60A', color: '#000000' }}>
+                <Wallet size={17} />
+              </span>
+              <ChevronRight size={16} className="muted" />
+            </div>
             <div className="apple-bento-title">Money</div>
-            <div className="apple-bento-sub">{formatMoneyMinor(monthlyPulse.savings, settings.defaultCurrency)}</div>
+            <div className="apple-bento-num" style={{ color: '#FFD60A', fontSize: '1.15rem' }}>
+              {formatMoneyMinor(monthlyPulse.savings, settings.defaultCurrency)}
+            </div>
+            <div className="apple-bento-sub">monthly net</div>
           </button>
 
           <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('library')}>
-            <span className="apple-row-icon" style={{ background: '#BF5AF2' }}>
-              <BookOpen size={17} />
-            </span>
+            <div className="apple-tile-top">
+              <span className="apple-row-icon" style={{ background: '#BF5AF2' }}>
+                <BookOpen size={17} />
+              </span>
+              <ChevronRight size={16} className="muted" />
+            </div>
             <div className="apple-bento-title">Notes</div>
-            <div className="apple-bento-sub">{journals.length} entries</div>
+            <div className="apple-bento-num" style={{ color: '#BF5AF2' }}>
+              {journals.length}
+            </div>
+            <div className="apple-bento-sub">journal entries</div>
           </button>
 
           <button type="button" className="apple-bento-tile" onClick={() => setFocusRunning((r) => !r)}>
-            <span className="apple-row-icon" style={{ background: '#FF375F' }}>
-              <Target size={17} />
-            </span>
+            <div className="apple-tile-top">
+              <span className="apple-row-icon" style={{ background: '#FF375F' }}>
+                <Target size={17} />
+              </span>
+              <ChevronRight size={16} className="muted" />
+            </div>
             <div className="apple-bento-title">Focus</div>
-            <div className="apple-bento-sub">
+            <div className="apple-bento-num" style={{ color: '#FF375F' }}>
               {String(Math.floor(focusSeconds / 60)).padStart(2, '0')}:
               {String(focusSeconds % 60).padStart(2, '0')}
             </div>
+            <div className="apple-bento-sub">{focusRunning ? 'tap to pause' : 'tap to start'}</div>
           </button>
 
           <button type="button" className="apple-bento-tile" onClick={() => setActiveTab('plan')}>
-            <span className="apple-row-icon" style={{ background: '#FF9F0A' }}>
-              <CalendarIcon size={17} />
-            </span>
+            <div className="apple-tile-top">
+              <span className="apple-row-icon" style={{ background: '#FF9F0A' }}>
+                <CalendarIcon size={17} />
+              </span>
+              <ChevronRight size={16} className="muted" />
+            </div>
             <div className="apple-bento-title">Calendar</div>
-            <div className="apple-bento-sub">{todayEvents.length} events</div>
+            <div className="apple-bento-num" style={{ color: '#FF9F0A' }}>
+              {todayEvents.length}
+            </div>
+            <div className="apple-bento-sub">events today</div>
           </button>
         </div>
 
