@@ -884,33 +884,44 @@ export const SettingsModal: React.FC = () => {
                 </button>
               </div>
 
-              <div className="card-subtle" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <div>
-                  <strong>App Updates (v1.0.0)</strong>
-                  <p className="muted" style={{ fontSize: '0.82rem', margin: '2px 0 0' }}>
-                    Updates are delivered automatically. Tap to check and reload now.
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  className={needUpdate ? 'btn btn-accent btn-sm' : 'btn btn-primary btn-sm'}
-                  onClick={() => {
-                    if (needUpdate) {
-                      updateApp();
-                    } else {
-                      pushToast('Checking for latest update…', 'default');
-                      if ('serviceWorker' in navigator) {
-                        void navigator.serviceWorker.getRegistration().then((reg) => {
-                          if (reg) {
-                            void reg.update();
-                          }
-                        });
+              <div className="apple-group">
+                <div className="apple-row">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <span className="apple-row-icon" style={{ background: 'var(--color-tasks, #0A84FF)' }}>
+                      <RefreshCw size={16} />
+                    </span>
+                    <div>
+                      <strong style={{ display: 'block', fontSize: '0.92rem' }}>
+                        Software Update (v{__APP_VERSION__})
+                      </strong>
+                      <span className="muted" style={{ fontSize: '0.8rem' }}>
+                        {needUpdate
+                          ? 'A new version is ready to install.'
+                          : 'Your app is up to date.'}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    className={needUpdate ? 'btn btn-accent btn-sm' : 'btn btn-secondary btn-sm'}
+                    onClick={() => {
+                      if (needUpdate) {
+                        updateApp();
+                      } else {
+                        pushToast('Checking for latest update…', 'default');
+                        if ('serviceWorker' in navigator) {
+                          void navigator.serviceWorker.getRegistration().then((reg) => {
+                            if (reg) {
+                              void reg.update();
+                            }
+                          });
+                        }
                       }
-                    }
-                  }}
-                >
-                  {needUpdate ? 'Update Now' : 'Check for Updates'}
-                </button>
+                    }}
+                  >
+                    {needUpdate ? 'Update & Reload' : 'Check Now'}
+                  </button>
+                </div>
               </div>
 
               <div className="card-subtle" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>

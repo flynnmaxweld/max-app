@@ -1241,3 +1241,66 @@ p {
     break-inside: avoid;
   }
 }
+
+
+/* ── Apple Design System Enhancements ── */
+.btn:active,
+.nav-item:active,
+.mobile-nav-item:active,
+.apple-row:active {
+  transform: scale(0.97);
+  transition: transform 100ms ease-out;
+}
+
+[data-theme='dark'] .topbar,
+[data-theme='dark'] .sidebar,
+[data-theme='dark'] .mobile-nav {
+  background: var(--bg-material, rgba(28, 28, 30, 0.72));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* Apple Grouped Inset List (Settings) */
+.apple-group {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.apple-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-subtle);
+  transition: background-color 140ms var(--ease-out);
+}
+
+.apple-row:last-child {
+  border-bottom: none;
+}
+
+.apple-row-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #FFFFFF;
+  flex-shrink: 0;
+}
+
+.apple-update-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  background: rgba(10, 132, 255, 0.14);
+  border-bottom: 1px solid rgba(10, 132, 255, 0.28);
+  color: var(--text-primary);
+  font-size: 0.85rem;
+}
