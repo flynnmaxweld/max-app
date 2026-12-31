@@ -8,7 +8,7 @@
 @import '@fontsource/newsreader/400-italic.css';
 
 /* ==========================================================================
-   MAX Design System — Warm Editorial Minimal (Dark Only)
+   MAX Design System — True OLED Black, White & Terracotta
    Single Source of Truth
    ========================================================================== */
 
@@ -19,39 +19,39 @@
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, monospace;
 
-  /* Warm Charcoal Surfaces */
-  --bg-app: #0C0C0C;
-  --bg-shell: #0C0C0C;
-  --bg-sheet: #161616;
-  --bg-surface: #1D1D1C;
-  --bg-composer: #1B1B1A;
-  --bg-subtle: #242423;
-  --bg-elevated: #262625;
-  --bg-hover: #2C2C2A;
-  --bg-active: #343432;
-  --bg-input: #1E1E1D;
-  --bg-material: #161616;
-  --bg-modal: #181817;
+  /* True OLED Black + Elevated Carbon Surfaces */
+  --bg-app: #000000;
+  --bg-shell: #000000;
+  --bg-sheet: #000000;
+  --bg-surface: #0D0D0D;
+  --bg-composer: #141414;
+  --bg-subtle: #141414;
+  --bg-elevated: #191919;
+  --bg-hover: #1C1C1C;
+  --bg-active: #242424;
+  --bg-input: #141414;
+  --bg-material: #000000;
+  --bg-modal: #0D0D0D;
 
-  /* Warm Ink Hierarchy */
-  --text-primary: #F0EEE7;
-  --text-secondary: #C9C7C0;
-  --text-muted: #9A9891;
-  --text-inactive: #82807A;
-  --text-on-accent: #141413;
+  /* Pure White Ink Hierarchy */
+  --text-primary: #FFFFFF;
+  --text-secondary: #C4C4C4;
+  --text-muted: #8E8E8E;
+  --text-inactive: #6E6E6E;
+  --text-on-accent: #000000;
 
-  --send-bg: #F0EEE7;
-  --send-fg: #141413;
+  --send-bg: #FFFFFF;
+  --send-fg: #000000;
 
-  /* Crisp 1px Hairlines */
-  --border-sheet: #262625;
-  --border-composer: #30302E;
-  --border-subtle: #262625;
-  --border-strong: #343432;
+  /* Crisp 1px Monochrome Hairlines */
+  --border-sheet: #1F1F1F;
+  --border-composer: #2B2B2B;
+  --border-subtle: #1F1F1F;
+  --border-strong: #2B2B2B;
   --border-focus: #D97757;
   --glass-rim: none;
 
-  /* Single Restrained Accent */
+  /* Focal Terracotta Accent (sparingly used) */
   --accent: #D97757;
   --sage: #D97757;
   --sage-hover: #E3886A;
@@ -60,21 +60,21 @@
   --terracotta-hover: #E3886A;
   --terracotta-soft: rgba(217, 119, 87, 0.14);
 
-  /* Semantic Status */
-  --status-success: #6EB583;
-  --status-success-soft: rgba(110, 181, 131, 0.14);
-  --status-warning: #D9A45B;
-  --status-warning-soft: rgba(217, 164, 91, 0.14);
-  --status-danger: #DF746D;
-  --status-danger-soft: rgba(223, 116, 109, 0.14);
-  --status-info: #83A9C6;
-  --status-info-soft: rgba(131, 169, 198, 0.14);
+  /* Semantic Status (restrained on OLED black) */
+  --status-success: #5FB576;
+  --status-success-soft: rgba(95, 181, 118, 0.14);
+  --status-warning: #D9A04C;
+  --status-warning-soft: rgba(217, 160, 76, 0.14);
+  --status-danger: #DF6B64;
+  --status-danger-soft: rgba(223, 107, 100, 0.14);
+  --status-info: #8AB4D6;
+  --status-info-soft: rgba(138, 180, 214, 0.14);
 
-  /* Flat Minimal (zero heavy shadows) */
+  /* Flat OLED Depth */
   --shadow-sm: none;
   --shadow-md: none;
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.42);
-  --backdrop-scrim: rgba(0, 0, 0, 0.68);
+  --shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.72);
+  --backdrop-scrim: rgba(0, 0, 0, 0.78);
 
   /* Geometry */
   --radius-xs: 6px;
@@ -87,13 +87,14 @@
   --reading-width: 760px;
   --row-min-height: 48px;
 
-  /* Quiet Motion */
+  /* Apple-style Fluid Timing */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-fast: 120ms;
+  --ease-spring: cubic-bezier(0.18, 0.9, 0.25, 1);
+  --duration-fast: 90ms;
   --duration-base: 180ms;
 
   /* Layout Chrome */
-  --sidebar-width: 224px;
+  --sidebar-width: 220px;
   --topbar-height: 52px;
   --mobile-nav-height: 54px;
 }

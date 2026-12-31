@@ -135,12 +135,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const inactivityTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const pushToast = useCallback(
-    (message: string, tone: ToastItem['tone'] = 'default') => {
+    (
+      message: string,
+      tone: ToastItem['tone'] = 'default',
+      action?: ToastItem['action']
+    ) => {
       const id = `toast-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
-      setToasts((prev) => [...prev.slice(-1), { id, message, tone }]);
+      setToasts((prev) => [...prev.slice(-1), { id, message, tone, action }]);
       window.setTimeout(() => {
         setToasts((prev) => prev.filter((t) => t.id !== id));
-      }, 2800);
+      }, action ? 4500 : 2800);
     },
     []
   );
@@ -222,11 +226,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     document.documentElement.setAttribute('data-theme', 'dark');
     document.documentElement.style.colorScheme = 'dark';
     document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((meta) => {
-      meta.setAttribute('content', '#0C0C0C');
+      meta.setAttribute('content', '#000000');
     });
     if (Capacitor.isNativePlatform()) {
       void StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
-      void StatusBar.setBackgroundColor({ color: '#0C0C0C' }).catch(() => {});
+      void StatusBar.setBackgroundColor({ color: '#000000' }).catch(() => {});
     }
   }, []);
 
@@ -576,11 +580,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deleteRecord = useCallback(
     async (id: string) => {
+      const existing = repo.getRecord(id);
       await repo.softDeleteRecord(id);
       refreshFromRepo();
       scheduleBackgroundSync();
+      if (existing) {
+        pushToast('Deleted.', 'default', {
+          label: 'Undo',
+          onClick: () => {
+            void repo.saveRecord({ ...existing, deleted: false }).then(() => {
+              refreshFromRepo();
+              scheduleBackgroundSync();
+            });
+          },
+        });
+      }
     },
-    [repo, refreshFromRepo, scheduleBackgroundSync]
+    [repo, refreshFromRepo, scheduleBackgroundSync, pushToast]
   );
 
   const getRecord = useCallback(
@@ -646,8 +662,17 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       refreshFromRepo();
       scheduleBackgroundSync();
+      pushToast(nextDone ? 'Completed.' : 'Reopened.', nextDone ? 'success' : 'default', {
+        label: 'Undo',
+        onClick: () => {
+          void repo.saveRecord({ ...task, done: !nextDone }, ['done']).then(() => {
+            refreshFromRepo();
+            scheduleBackgroundSync();
+          });
+        },
+      });
     },
-    [repo, refreshFromRepo, scheduleBackgroundSync]
+    [repo, refreshFromRepo, scheduleBackgroundSync, pushToast]
   );
 
   const toggleHabitDate = useCallback(

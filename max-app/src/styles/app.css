@@ -2797,38 +2797,34 @@ input[type='checkbox']:checked {
   }
 
   .ref-sheet-scroll {
-    padding: 16px calc(16px + env(safe-area-inset-right)) 62px calc(16px + env(safe-area-inset-left));
+    padding: 14px calc(16px + env(safe-area-inset-right)) 16px calc(16px + env(safe-area-inset-left));
   }
 
-  /* Move view sub-tabs into the bottom thumb zone */
+  /* Clean 2-tier mobile bottom: keep view sub-tabs as a slim scrollable top strip */
   .ref-page-container > .pill-tabs,
   .ref-page-container > div > .pill-tabs {
-    position: fixed;
-    left: max(12px, env(safe-area-inset-left));
-    right: max(12px, env(safe-area-inset-right));
-    bottom: calc(var(--mobile-nav-height) + 60px + env(safe-area-inset-bottom));
-    z-index: 35;
-    padding: 4px 6px;
-    border-radius: var(--radius-full);
-    background: var(--bg-sheet);
-    border: 1px solid var(--border-subtle);
-    gap: 4px;
-    justify-content: flex-start;
+    padding: 2px 0 8px;
+    border-bottom: 1px solid var(--border-subtle);
+    border-radius: 0;
+    background: transparent;
+    gap: 6px;
   }
 
   .ref-page-container > .pill-tabs .pill-tab,
   .ref-page-container > div > .pill-tabs .pill-tab {
-    min-height: 36px;
+    min-height: 34px;
     padding: 0 13px;
     font-size: 0.8125rem;
-    background: transparent;
-    color: var(--text-muted);
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    color: var(--text-secondary);
   }
 
   .ref-page-container > .pill-tabs .pill-tab.active,
   .ref-page-container > div > .pill-tabs .pill-tab.active {
-    background: var(--bg-subtle);
-    color: var(--text-primary);
+    background: var(--text-primary);
+    border-color: var(--text-primary);
+    color: var(--bg-app);
   }
 
   .ref-composer-wrap {
@@ -3052,4 +3048,79 @@ input[type='checkbox']:checked {
   border-radius: var(--radius-full);
   background: var(--terracotta);
   transition: width 280ms var(--ease-out);
+}
+
+/* ==========================================================================
+   Smart Capture Live Preview & Apple-Style Fluid Feedback
+   ========================================================================== */
+
+.smart-preview-row {
+  max-width: var(--reading-width);
+  margin: 0 auto 6px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+}
+
+.smart-preview-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--radius-full);
+  background: var(--terracotta-soft);
+  color: var(--terracotta);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  animation: max-view-enter 140ms var(--ease-out);
+}
+
+.toast-undo-btn {
+  padding: 4px 10px;
+  min-height: 26px;
+  border-radius: var(--radius-full);
+  background: var(--terracotta);
+  color: #000000;
+  font-size: 0.78rem;
+  font-weight: 700;
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.toast-undo-btn:active {
+  transform: scale(0.95);
+}
+
+/* Instant pointer-down response (Apple Fluid Interfaces) */
+.btn:active:not(:disabled),
+.btn-icon:active:not(:disabled),
+.pill-tab:active,
+.chip:active,
+.check-circle:active,
+.minimal-summary-pill:active,
+.ref-composer-circle:active,
+.ref-composer-send:active,
+.ref-bottom-nav-btn:active,
+.ref-circle-btn:active {
+  transform: scale(0.96);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+/* Primary active states crisp on true OLED black */
+.modal-dialog,
+.settings-dialog {
+  border-color: var(--border-strong);
+  background: var(--bg-modal);
+  animation-timing-function: var(--ease-spring);
+}
+
+.pill-tab.active,
+.chip.active {
+  background: #FFFFFF;
+  color: #000000;
+}
+
+.btn-primary,
+.btn-accent {
+  background: var(--terracotta);
+  color: #000000;
 }

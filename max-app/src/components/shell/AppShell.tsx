@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowUp,
@@ -20,8 +20,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../../state/AppContext';
 import { todayPlainDate } from '../../services/dates';
-import { parseBankAlertText, DEFAULT_AUTO_CATEGORY_RULES } from '../../services/smsParser';
-import { parseAmountToMinor } from '../../services/money';
+import { parseSmartCapture } from '../../services/smartCapture';
 import type { NavTab } from '../../types/domain';
 import type { QuickAddKind } from '../../state/appTypes';
 
@@ -53,11 +52,11 @@ const MOBILE_NAV_ITEMS: Array<{
 ];
 
 const TAB_PLACEHOLDERS: Record<NavTab, string> = {
-  today: 'Add a task',
-  plan: 'Add a task',
-  money: 'Log an expense',
-  library: 'Write a thought',
-  search: 'Search vault',
+  today: 'Task, "250 coffee", or "note: …"',
+  plan: 'Task, "call Sam tomorrow", or "p1 …"',
+  money: 'Expense "250 lunch" or "+50000 salary"',
+  library: 'Write a journal line or "note: …"',
+  search: 'Search vault or add a task…',
 };
 
 const TAB_QUICK_ADD_KIND: Record<NavTab, QuickAddKind> = {
@@ -141,6 +140,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
           ? 'reconnect'
           : '';
 
+  const smartPreview = useMemo(
+    () => parseSmartCapture(composerValue, activeTab, settings.defaultCurrency || 'INR'),
+    [composerValue, activeTab, settings.defaultCurrency],
+  );
+
   const handleComposerSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const text = composerValue.trim();
@@ -153,61 +157,76 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
     setSubmitting(true);
     try {
       const today = todayPlainDate();
+      const parsed = smartPreview ?? parseSmartCapture(text, activeTab, settings.defaultCurrency || 'INR');
+      if (!parsed) return;
 
-      if (activeTab === 'money') {
-        const parsed = parseBankAlertText(text, DEFAULT_AUTO_CATEGORY_RULES);
-        const fallbackMinor = parseAmountToMinor(text);
-        const amountMinor = parsed?.amountMinor ?? fallbackMinor;
-        const primaryAccountId = accounts[0]?.id ?? '';
-
-        if (amountMinor > 0 && primaryAccountId) {
-          await createRecord('transaction', {
-            txType: parsed?.txType ?? 'expense',
-            amountMinor,
-            category: parsed?.category || 'Other',
-            accountId: primaryAccountId,
-            toAccountId: null,
-            date: parsed?.date || today,
-            merchantOrNote: parsed?.merchant || text,
-            isRecurringBill: false,
-            recurrence: 'none',
+      if (parsed.kind === 'transaction') {
+        let targetAccountId = accounts[0]?.id ?? '';
+        if (!targetAccountId) {
+          const created = await createRecord('account', {
+            name: 'Cash',
+            type: 'cash',
+            currency: settings.defaultCurrency || 'INR',
+            openingBalanceMinor: 0,
           });
-          setComposerValue('');
-          pushToast('Transaction logged.', 'success');
-        } else {
-          openQuickAdd('transaction');
+          targetAccountId = created.id;
         }
-      } else if (activeTab === 'library') {
+        await createRecord('transaction', {
+          txType: parsed.txType,
+          amountMinor: parsed.amountMinor,
+          category: parsed.category,
+          accountId: targetAccountId,
+          toAccountId: null,
+          date: parsed.date,
+          merchantOrNote: parsed.merchant,
+          isRecurringBill: false,
+          recurrence: 'none',
+        });
+        setComposerValue('');
+        pushToast(`${parsed.badge} logged.`, 'success');
+      } else if (parsed.kind === 'note') {
+        await createRecord('note', {
+          title: parsed.text.slice(0, 60),
+          parentId: null,
+          contentHtml: parsed.text
+            .split('\n')
+            .map((line) => `<p>${escapeHtml(line)}</p>`)
+            .join(''),
+          contentText: parsed.text,
+          yjsUpdateB64: null,
+          pinned: false,
+        });
+        setComposerValue('');
+        pushToast('Note saved.', 'success');
+      } else if (parsed.kind === 'journal') {
         await createRecord('journal', {
           date: today,
           prompt: '',
           mood: null,
-          contentHtml: text
+          contentHtml: parsed.text
             .split('\n')
             .map((line) => `<p>${escapeHtml(line)}</p>`)
             .join(''),
-          contentText: text,
+          contentText: parsed.text,
           yjsUpdateB64: null,
         });
         setComposerValue('');
-        pushToast('Journal note saved.', 'success');
-      } else if (activeTab === 'search') {
-        setCommandPaletteOpen(true);
+        pushToast('Journal entry saved.', 'success');
       } else {
         await createRecord('task', {
-          title: text,
+          title: parsed.title,
           notes: '',
           done: false,
-          inbox: false,
-          dueDate: today,
-          priority: 'medium',
+          inbox: parsed.inbox,
+          dueDate: parsed.dueDate,
+          priority: parsed.priority,
           subtasks: [],
           recurrence: 'none',
           projectId: null,
           reminderTime: null,
         });
         setComposerValue('');
-        pushToast('Task added for today.', 'success');
+        pushToast(`${parsed.badge} added.`, 'success');
       }
     } finally {
       setSubmitting(false);
@@ -442,8 +461,13 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
             <div key={activeTab} className="page-container ref-page-container view-enter">{children}</div>
           </main>
 
-          {/* Persistent Bottom Composer Bar (matches reference pill bar) */}
+          {/* Persistent Bottom Composer Bar (Smart Natural-Language Capture) */}
           <div className="ref-composer-wrap no-print">
+            {smartPreview && composerValue.trim().length > 0 && (
+              <div className="smart-preview-row" aria-live="polite">
+                <span className="smart-preview-chip">{smartPreview.badge}</span>
+              </div>
+            )}
             <form className="ref-composer" onSubmit={(e) => void handleComposerSubmit(e)}>
               <button
                 type="button"
@@ -625,14 +649,28 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
               }}
             >
               <span>{toast.message}</span>
-              <button
-                type="button"
-                className="btn-ghost btn-sm"
-                style={{ padding: '2px 6px', minHeight: 26 }}
-                onClick={() => dismissToast(toast.id)}
-              >
-                Dismiss
-              </button>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
+                {toast.action && (
+                  <button
+                    type="button"
+                    className="toast-undo-btn"
+                    onClick={() => {
+                      toast.action?.onClick();
+                      dismissToast(toast.id);
+                    }}
+                  >
+                    {toast.action.label}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="btn-ghost btn-sm"
+                  style={{ padding: '2px 6px', minHeight: 26 }}
+                  onClick={() => dismissToast(toast.id)}
+                >
+                  Dismiss
+                </button>
+              </div>
             </div>
           ))}
         </div>

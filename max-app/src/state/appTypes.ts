@@ -31,10 +31,16 @@ export interface MissedReminderItem {
   timeIso: string;
 }
 
+export interface ToastAction {
+  label: string;
+  onClick: () => void;
+}
+
 export interface ToastItem {
   id: string;
   message: string;
   tone?: 'default' | 'success' | 'warning' | 'danger';
+  action?: ToastAction;
 }
 
 export type NewRecordPayload<T extends AnyMaxRecord> = Omit<
@@ -140,7 +146,11 @@ export interface AppContextValue {
   dismissMissedReminders: () => void;
   testNotification: () => Promise<void>;
   toasts: ToastItem[];
-  pushToast: (message: string, tone?: ToastItem['tone']) => void;
+  pushToast: (
+    message: string,
+    tone?: ToastItem['tone'],
+    action?: ToastItem['action']
+  ) => void;
   dismissToast: (id: string) => void;
 
   // PWA Updates
