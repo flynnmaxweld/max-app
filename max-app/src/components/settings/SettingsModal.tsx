@@ -29,11 +29,29 @@ import {
 import { exportEventsToIcs } from '../../services/reminders';
 import { LocalDriveSimulatorAdapter, SimulatedDriveCloud } from '../../sync/googleDriveAdapter';
 import { SyncEngine } from '../../sync/syncEngine';
-import type { AppSettings, NoteRecord, TaskRecord } from '../../types/domain';
+import type { AppSettings, NoteRecord, TaskRecord, ThemeMode } from '../../types/domain';
 
 type SettingsTab = 'sync' | 'security' | 'backups' | 'preferences';
 
 const CURRENCIES = ['INR', 'USD', 'EUR', 'GBP', 'AUD', 'CAD', 'SGD', 'JPY'];
+
+const THEME_OPTIONS: Array<{
+  id: ThemeMode;
+  label: string;
+  desc: string;
+  bg: string;
+  card: string;
+  accent: string;
+}> = [
+  { id: 'dark', label: 'Classic Sheet', desc: 'Charcoal & terracotta', bg: '#0C0C0C', card: '#202020', accent: '#D97757' },
+  { id: 'quiet', label: 'Quiet', desc: 'Warm minimal matte', bg: '#1A1A18', card: '#232321', accent: '#D97757' },
+  { id: 'ember', label: 'Ember', desc: 'Midnight & amber', bg: '#14141F', card: '#1F1F30', accent: '#FFB86B' },
+  { id: 'hearth', label: 'Hearth', desc: 'Forest slate & gold', bg: '#141C1A', card: '#1F2A27', accent: '#E8B564' },
+  { id: 'indigo-dark', label: 'Indigo Dark', desc: 'OLED black & violet', bg: '#000000', card: '#1C1C1E', accent: '#9D9AFF' },
+  { id: 'indigo-light', label: 'Indigo Light', desc: 'Crisp light & indigo', bg: '#F2F2F7', card: '#FFFFFF', accent: '#4B45C6' },
+  { id: 'mono', label: 'Mono', desc: 'Pure black & white', bg: '#000000', card: '#1A1A1A', accent: '#FFFFFF' },
+  { id: 'system', label: 'System', desc: 'Follows device mode', bg: 'linear-gradient(135deg, #0C0C0C 50%, #F2F2F7 50%)', card: '#2C2C2B', accent: '#D97757' },
+];
 
 const WIDGET_OPTIONS: Array<{
   id: AppSettings['dashboardWidgets'][number];
@@ -834,6 +852,39 @@ export const SettingsModal: React.FC = () => {
           {/* PREFERENCES */}
           {tab === 'preferences' && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+              <div className="card-subtle">
+                <strong style={{ display: 'block', marginBottom: 4 }}>Appearance &amp; Theme</strong>
+                <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
+                  Syncs across PC, Android, and iOS.
+                </div>
+                <div className="theme-picker-grid" role="radiogroup" aria-label="Theme">
+                  {THEME_OPTIONS.map((t) => {
+                    const active =
+                      settings.theme === t.id ||
+                      (t.id === 'indigo-light' && settings.theme === 'light');
+                    return (
+                      <button
+                        key={t.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        className={`theme-swatch-card ${active ? 'active' : ''}`}
+                        onClick={() => void updateSettings({ theme: t.id })}
+                      >
+                        <div className="theme-swatch-preview" style={{ background: t.bg }}>
+                          <span className="theme-swatch-bar" style={{ background: t.card }} />
+                          <span className="theme-swatch-dot" style={{ background: t.accent }} />
+                        </div>
+                        <div>
+                          <div className="theme-swatch-label">{t.label}</div>
+                          <div className="theme-swatch-desc">{t.desc}</div>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="grid-2">
                 <div className="card-subtle field-group">
                   <label className="field-label" htmlFor="pref-currency">Default currency</label>

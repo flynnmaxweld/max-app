@@ -71,30 +71,53 @@ function generateRecordId(kind: RecordKind): string {
   return `${kind.slice(0, 3)}-${uid}`;
 }
 
-function applyThemeToDocument(_mode: ThemeMode): void {
-  if (typeof document === 'undefined') return;
-  const root = document.documentElement;
-  root.setAttribute('data-theme', 'dark');
+const THEME_CHROME_COLORS: Record<Exclude<ThemeMode, 'system'>, { bg: string; isLight: boolean }> = {
+  dark: { bg: '#0C0C0C', isLight: false },
+  quiet: { bg: '#1A1A18', isLight: false },
+  ember: { bg: '#14141F', isLight: false },
+  hearth: { bg: '#141C1A', isLight: false },
+  'indigo-dark': { bg: '#000000', isLight: false },
+  'indigo-light': { bg: '#F2F2F7', isLight: true },
+  light: { bg: '#F2F2F7', isLight: true },
+  mono: { bg: '#000000', isLight: false },
+};
 
-  const bgColor = '#151513';
+function resolveThemeMode(mode: ThemeMode): Exclude<ThemeMode, 'system'> {
+  if (mode === 'system') {
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: light)').matches) {
+      return 'indigo-light';
+    }
+    return 'dark';
+  }
+  if (mode === 'light') return 'indigo-light';
+  return mode;
+}
+
+function applyThemeToDocument(mode: ThemeMode): void {
+  if (typeof document === 'undefined') return;
+  const resolved = resolveThemeMode(mode);
+  const chrome = THEME_CHROME_COLORS[resolved] ?? THEME_CHROME_COLORS.dark;
+  const root = document.documentElement;
+  root.setAttribute('data-theme', resolved);
+  root.style.colorScheme = chrome.isLight ? 'light' : 'dark';
 
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   if (metas.length > 0) {
     metas.forEach((meta) => {
-      meta.setAttribute('content', bgColor);
+      meta.setAttribute('content', chrome.bg);
     });
   } else {
     const meta = document.createElement('meta');
     meta.name = 'theme-color';
-    meta.content = bgColor;
+    meta.content = chrome.bg;
     document.head.appendChild(meta);
   }
 
   if (Capacitor.isNativePlatform()) {
     void StatusBar.setStyle({
-      style: Style.Dark,
+      style: chrome.isLight ? Style.Light : Style.Dark,
     }).catch(() => {});
-    void StatusBar.setBackgroundColor({ color: bgColor }).catch(() => {});
+    void StatusBar.setBackgroundColor({ color: chrome.bg }).catch(() => {});
   }
 }
 

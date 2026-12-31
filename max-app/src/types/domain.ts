@@ -1,5 +1,14 @@
 export type NavTab = 'today' | 'plan' | 'money' | 'library' | 'search';
-export type ThemeMode = 'system' | 'light' | 'dark';
+export type ThemeMode =
+  | 'system'
+  | 'light'
+  | 'dark'
+  | 'quiet'
+  | 'ember'
+  | 'hearth'
+  | 'indigo-dark'
+  | 'indigo-light'
+  | 'mono';
 export type SyncStatus = 'Saved on device' | 'Syncing' | 'Synced' | 'Reconnect';
 export type RecordKind =
   | 'task'

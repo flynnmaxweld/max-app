@@ -7,19 +7,22 @@
 @import '@fontsource/newsreader/600.css';
 @import '@fontsource/newsreader/400-italic.css';
 
-/* MAX Redesign System — Warm Calm Editorial (Single Source of Truth) */
+/* ==========================================================================
+   MAX Multi-Theme Design System (Single Source of Truth)
+   Themes: Classic Sheet (dark), Quiet, Ember, Hearth, Indigo Dark,
+           Indigo Light, Mono (B&W)
+   ========================================================================== */
+
 :root,
-[data-theme='light'],
 [data-theme='dark'],
 [data-theme='system'] {
   color-scheme: dark;
 
-  /* Typography — Newsreader for large headings & hero numbers, system sans / Manrope for UI */
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Manrope', 'Segoe UI', system-ui, sans-serif;
   --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-mono: ui-monospace, 'SF Mono', 'SFMono-Regular', Menlo, monospace;
 
-  /* Reference Surfaces (PC, Android & iOS) */
+  /* Classic Sheet (default) */
   --bg-app: #0C0C0C;
   --bg-shell: #0C0C0C;
   --bg-sheet: #161616;
@@ -31,15 +34,17 @@
   --bg-active: #373736;
   --bg-input: #262625;
   --bg-material: rgba(22, 22, 22, 0.92);
+  --bg-modal: #1B1B1A;
 
-  /* Ink */
   --text-primary: #F0EEE7;
   --text-secondary: #C9C7C0;
   --text-muted: #A8A69F;
   --text-inactive: #8F8E88;
   --text-on-accent: #161616;
 
-  /* Hairlines & Dividers */
+  --send-bg: #FFFFFF;
+  --send-fg: #161616;
+
   --border-sheet: #2A2A29;
   --border-composer: #373736;
   --border-subtle: #30302F;
@@ -47,7 +52,6 @@
   --border-focus: #D97757;
   --glass-rim: inset 0 1px 0 rgba(240, 238, 231, 0.04);
 
-  /* Accent — Warm Terracotta */
   --sage: #D97757;
   --sage-hover: #E3886A;
   --sage-soft: rgba(217, 119, 87, 0.14);
@@ -55,7 +59,6 @@
   --terracotta-hover: #E3886A;
   --terracotta-soft: rgba(217, 119, 87, 0.14);
 
-  /* Semantic */
   --status-success: #5FB576;
   --status-success-soft: rgba(95, 181, 118, 0.14);
   --status-warning: #D9A04C;
@@ -65,13 +68,11 @@
   --status-info: #78A6C8;
   --status-info-soft: rgba(120, 166, 200, 0.14);
 
-  /* Flat calm elevation */
   --shadow-sm: none;
   --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.5);
   --backdrop-scrim: rgba(0, 0, 0, 0.65);
 
-  /* Radii & Spacing */
   --radius-xs: 6px;
   --radius-sm: 10px;
   --radius-md: 14px;
@@ -79,13 +80,266 @@
   --radius-xl: 28px;
   --radius-full: 9999px;
 
-  /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --duration-fast: 120ms;
   --duration-base: 180ms;
 
-  /* Layout */
   --sidebar-width: 248px;
   --topbar-height: 60px;
   --mobile-nav-height: 64px;
+}
+
+/* ── Quiet: Warm Charcoal Minimal ── */
+[data-theme='quiet'] {
+  color-scheme: dark;
+  --bg-app: #1A1A18;
+  --bg-shell: #1A1A18;
+  --bg-sheet: #1A1A18;
+  --bg-surface: #232321;
+  --bg-composer: #232321;
+  --bg-subtle: #2A2A27;
+  --bg-elevated: #2F2F2B;
+  --bg-hover: #343430;
+  --bg-active: #3B3B36;
+  --bg-input: #2A2A27;
+  --bg-material: rgba(26, 26, 24, 0.94);
+  --bg-modal: #232321;
+
+  --text-primary: #EDEBE6;
+  --text-secondary: #C8C6BE;
+  --text-muted: #A3A199;
+  --text-inactive: #8E8C84;
+  --text-on-accent: #1A1A18;
+
+  --send-bg: #D97757;
+  --send-fg: #1A1A18;
+
+  --border-sheet: #363632;
+  --border-composer: #363632;
+  --border-subtle: #363632;
+  --border-strong: #464640;
+  --border-focus: #D97757;
+
+  --sage: #D97757;
+  --sage-hover: #E3886A;
+  --sage-soft: rgba(217, 119, 87, 0.14);
+  --terracotta: #D97757;
+  --terracotta-hover: #E3886A;
+  --terracotta-soft: rgba(217, 119, 87, 0.14);
+}
+
+/* ── Ember: Midnight Indigo with Amber, Mint & Lavender ── */
+[data-theme='ember'] {
+  color-scheme: dark;
+  --bg-app: #14141F;
+  --bg-shell: #14141F;
+  --bg-sheet: #191928;
+  --bg-surface: #1F1F30;
+  --bg-composer: #27273B;
+  --bg-subtle: #27273B;
+  --bg-elevated: #2E2E45;
+  --bg-hover: #34344E;
+  --bg-active: #3B3B58;
+  --bg-input: #27273B;
+  --bg-material: rgba(20, 20, 31, 0.94);
+  --bg-modal: #1F1F30;
+
+  --text-primary: #F6F1EA;
+  --text-secondary: #D4D0E0;
+  --text-muted: #ADABC0;
+  --text-inactive: #9491AA;
+  --text-on-accent: #14141F;
+
+  --send-bg: #FFB86B;
+  --send-fg: #14141F;
+
+  --border-sheet: #2B2B40;
+  --border-composer: #35354D;
+  --border-subtle: #313146;
+  --border-strong: #41415A;
+  --border-focus: #FFB86B;
+
+  --sage: #8FD3B6;
+  --sage-hover: #A4DFC6;
+  --sage-soft: rgba(143, 211, 182, 0.16);
+  --terracotta: #FFB86B;
+  --terracotta-hover: #FFC88B;
+  --terracotta-soft: rgba(255, 184, 107, 0.16);
+  --status-info: #B7A6FF;
+  --status-info-soft: rgba(183, 166, 255, 0.16);
+}
+
+/* ── Hearth: Deep Forest Slate with Warm Gold ── */
+[data-theme='hearth'] {
+  color-scheme: dark;
+  --bg-app: #141C1A;
+  --bg-shell: #141C1A;
+  --bg-sheet: #18211E;
+  --bg-surface: #1F2A27;
+  --bg-composer: #1F2A27;
+  --bg-subtle: #26332F;
+  --bg-elevated: #2E3B37;
+  --bg-hover: #34443F;
+  --bg-active: #3D4E48;
+  --bg-input: #26332F;
+  --bg-material: rgba(20, 28, 26, 0.94);
+  --bg-modal: #1F2A27;
+
+  --text-primary: #F1EADB;
+  --text-secondary: #D4DDD4;
+  --text-muted: #A9B5AD;
+  --text-inactive: #8FA097;
+  --text-on-accent: #141C1A;
+
+  --send-bg: #E8B564;
+  --send-fg: #141C1A;
+
+  --border-sheet: #293632;
+  --border-composer: #32413C;
+  --border-subtle: #2E3B37;
+  --border-strong: #3E4F49;
+  --border-focus: #E8B564;
+
+  --sage: #9FBF9F;
+  --sage-hover: #B2CCB2;
+  --sage-soft: rgba(159, 191, 159, 0.16);
+  --terracotta: #E8B564;
+  --terracotta-hover: #EFC37D;
+  --terracotta-soft: rgba(232, 181, 100, 0.16);
+  --status-info: #93B3C2;
+  --status-info-soft: rgba(147, 179, 194, 0.16);
+}
+
+/* ── Indigo Dark: OLED Black with Periwinkle ── */
+[data-theme='indigo-dark'] {
+  color-scheme: dark;
+  --bg-app: #000000;
+  --bg-shell: #000000;
+  --bg-sheet: #0B0B0D;
+  --bg-surface: #1C1C1E;
+  --bg-composer: #1C1C1E;
+  --bg-subtle: #262629;
+  --bg-elevated: #2C2C2E;
+  --bg-hover: #333336;
+  --bg-active: #3A3A3C;
+  --bg-input: #262629;
+  --bg-material: rgba(12, 12, 14, 0.94);
+  --bg-modal: #1C1C1E;
+
+  --text-primary: #F5F5F7;
+  --text-secondary: #D1D1D6;
+  --text-muted: #A1A1A8;
+  --text-inactive: #8E8E93;
+  --text-on-accent: #000000;
+
+  --send-bg: #9D9AFF;
+  --send-fg: #000000;
+
+  --border-sheet: #242426;
+  --border-composer: #38383A;
+  --border-subtle: #2C2C2E;
+  --border-strong: #38383A;
+  --border-focus: #9D9AFF;
+
+  --sage: #9D9AFF;
+  --sage-hover: #B1AFFF;
+  --sage-soft: rgba(157, 154, 255, 0.16);
+  --terracotta: #9D9AFF;
+  --terracotta-hover: #B1AFFF;
+  --terracotta-soft: rgba(157, 154, 255, 0.16);
+  --status-info: #4DA3FF;
+  --status-info-soft: rgba(77, 163, 255, 0.16);
+}
+
+/* ── Indigo Light: Crisp Light Mode with Deep Indigo ── */
+[data-theme='indigo-light'],
+[data-theme='light'] {
+  color-scheme: light;
+  --bg-app: #F2F2F7;
+  --bg-shell: #F2F2F7;
+  --bg-sheet: #F7F7FA;
+  --bg-surface: #FFFFFF;
+  --bg-composer: #FFFFFF;
+  --bg-subtle: #E9E9EF;
+  --bg-elevated: #FFFFFF;
+  --bg-hover: #E5E5EA;
+  --bg-active: #D8D8DF;
+  --bg-input: #F2F2F7;
+  --bg-material: rgba(255, 255, 255, 0.92);
+  --bg-modal: #FFFFFF;
+
+  --text-primary: #1C1C1E;
+  --text-secondary: #3C3C43;
+  --text-muted: #62626A;
+  --text-inactive: #7A7A82;
+  --text-on-accent: #FFFFFF;
+
+  --send-bg: #4B45C6;
+  --send-fg: #FFFFFF;
+
+  --border-sheet: #E0E0E6;
+  --border-composer: #D8D8E0;
+  --border-subtle: #E5E5EA;
+  --border-strong: #C7C7CC;
+  --border-focus: #4B45C6;
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+
+  --sage: #4B45C6;
+  --sage-hover: #3F39B3;
+  --sage-soft: rgba(75, 69, 198, 0.12);
+  --terracotta: #4B45C6;
+  --terracotta-hover: #3F39B3;
+  --terracotta-soft: rgba(75, 69, 198, 0.12);
+  --status-info: #0A6CE0;
+  --status-info-soft: rgba(10, 108, 224, 0.12);
+  --status-success: #1E8E4A;
+  --status-success-soft: rgba(30, 142, 74, 0.12);
+  --status-warning: #B56E00;
+  --status-warning-soft: rgba(181, 110, 0, 0.12);
+  --status-danger: #C92F3B;
+  --status-danger-soft: rgba(201, 47, 59, 0.12);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 18px 44px rgba(0, 0, 0, 0.14);
+  --backdrop-scrim: rgba(0, 0, 0, 0.35);
+}
+
+/* ── Mono: Pure Black & White Swiss Editorial ── */
+[data-theme='mono'] {
+  color-scheme: dark;
+  --bg-app: #000000;
+  --bg-shell: #000000;
+  --bg-sheet: #000000;
+  --bg-surface: #0E0E0E;
+  --bg-composer: #111111;
+  --bg-subtle: #1A1A1A;
+  --bg-elevated: #1F1F1F;
+  --bg-hover: #262626;
+  --bg-active: #303030;
+  --bg-input: #141414;
+  --bg-material: rgba(0, 0, 0, 0.94);
+  --bg-modal: #0E0E0E;
+
+  --text-primary: #FFFFFF;
+  --text-secondary: #D4D4D4;
+  --text-muted: #9A9A9A;
+  --text-inactive: #7A7A7A;
+  --text-on-accent: #000000;
+
+  --send-bg: #FFFFFF;
+  --send-fg: #000000;
+
+  --border-sheet: #262626;
+  --border-composer: #333333;
+  --border-subtle: #262626;
+  --border-strong: #404040;
+  --border-focus: #FFFFFF;
+
+  --sage: #FFFFFF;
+  --sage-hover: #E5E5E5;
+  --sage-soft: rgba(255, 255, 255, 0.12);
+  --terracotta: #FFFFFF;
+  --terracotta-hover: #E5E5E5;
+  --terracotta-soft: rgba(255, 255, 255, 0.12);
 }
