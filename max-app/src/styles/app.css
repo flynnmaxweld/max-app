@@ -1304,3 +1304,50 @@ p {
   color: var(--text-primary);
   font-size: 0.85rem;
 }
+
+/* ── Apple Fluidity & Premium Polish ── */
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+h1, h2, h3, .section-title {
+  letter-spacing: -0.022em;
+  font-weight: 600;
+}
+
+.card,
+.card-subtle,
+.modal {
+  border-radius: 16px;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 180ms ease,
+              border-color 180ms ease,
+              box-shadow 220ms ease;
+}
+
+.modal {
+  background: rgba(28, 28, 30, 0.85);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.btn {
+  border-radius: 10px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 160ms ease,
+              opacity 160ms ease;
+}
+
+.nav-item,
+.mobile-nav-item {
+  border-radius: 10px;
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 160ms ease,
+              color 160ms ease;
+}
