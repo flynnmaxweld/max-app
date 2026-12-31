@@ -71,37 +71,17 @@ function generateRecordId(kind: RecordKind): string {
   return `${kind.slice(0, 3)}-${uid}`;
 }
 
-function resolveEffectiveTheme(mode: ThemeMode): 'light' | 'dark' {
-  if (mode === 'light' || mode === 'dark') return mode;
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
-  ) {
-    return 'dark';
-  }
-  return 'light';
-}
-
-function applyThemeToDocument(mode: ThemeMode): void {
+function applyThemeToDocument(_mode: ThemeMode): void {
   if (typeof document === 'undefined') return;
   const root = document.documentElement;
-  root.setAttribute('data-theme', mode);
+  root.setAttribute('data-theme', 'dark');
 
-  const effective = resolveEffectiveTheme(mode);
-  const bgColor = effective === 'dark' ? '#171816' : '#FAF8F4';
+  const bgColor = '#000000';
 
   const metas = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
   if (metas.length > 0) {
     metas.forEach((meta) => {
-      const media = meta.getAttribute('media');
-      if (!media) {
-        meta.setAttribute('content', bgColor);
-      } else if (media.includes('dark') && effective === 'dark') {
-        meta.setAttribute('content', '#171816');
-      } else if (media.includes('light') && effective === 'light') {
-        meta.setAttribute('content', '#FAF8F4');
-      }
+      meta.setAttribute('content', bgColor);
     });
   } else {
     const meta = document.createElement('meta');
@@ -112,7 +92,7 @@ function applyThemeToDocument(mode: ThemeMode): void {
 
   if (Capacitor.isNativePlatform()) {
     void StatusBar.setStyle({
-      style: effective === 'dark' ? Style.Dark : Style.Light,
+      style: Style.Dark,
     }).catch(() => {});
     void StatusBar.setBackgroundColor({ color: bgColor }).catch(() => {});
   }

@@ -732,17 +732,36 @@ p {
   .mobile-nav {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
+    align-items: center;
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
     z-index: 40;
-    background: rgba(18, 18, 20, 0.86);
+    background: rgba(18, 18, 20, 0.88);
     backdrop-filter: blur(24px) saturate(180%);
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     border-top: 1px solid var(--border-subtle);
     padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
     min-height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom));
+  }
+
+  .mobile-nav-add {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 9999px;
+    background: #0A84FF;
+    color: #FFFFFF;
+    box-shadow: 0 4px 16px rgba(10, 132, 255, 0.38);
+    transition: transform 100ms ease-out;
+  }
+
+  .mobile-nav-add:active {
+    transform: scale(0.94);
   }
 
   .mobile-nav-btn {

@@ -363,30 +363,56 @@ export const AppShell: React.FC<AppShellProps> = ({ children }) => {
         </main>
       </div>
 
-      {/* Mobile Floating Action Button */}
-      <button
-        type="button"
-        className="mobile-fab no-print"
-        aria-label="Quick Add"
-        onClick={() => openQuickAdd()}
-      >
-        <Plus size={24} />
-      </button>
-
-      {/* Mobile Bottom Navigation */}
+      {/* Mobile Bottom Navigation (Apple 5-slot bar with centered +) */}
       <nav className="mobile-nav no-print" aria-label="Mobile navigation">
-        {NAV_ITEMS.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            className={`mobile-nav-btn ${activeTab === id ? 'active' : ''}`}
-            aria-current={activeTab === id ? 'page' : undefined}
-            onClick={() => setActiveTab(id)}
-          >
-            <Icon size={20} />
-            <span>{label}</span>
-          </button>
-        ))}
+        <button
+          type="button"
+          className={`mobile-nav-btn ${activeTab === 'today' ? 'active' : ''}`}
+          aria-current={activeTab === 'today' ? 'page' : undefined}
+          onClick={() => setActiveTab('today')}
+        >
+          <Sun size={20} />
+          <span>Home</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-nav-btn ${activeTab === 'plan' ? 'active' : ''}`}
+          aria-current={activeTab === 'plan' ? 'page' : undefined}
+          onClick={() => setActiveTab('plan')}
+        >
+          <CheckSquare size={20} />
+          <span>Plan</span>
+        </button>
+
+        <button
+          type="button"
+          className="mobile-nav-add"
+          aria-label="Quick Add"
+          onClick={() => openQuickAdd()}
+        >
+          <Plus size={22} />
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-nav-btn ${activeTab === 'money' ? 'active' : ''}`}
+          aria-current={activeTab === 'money' ? 'page' : undefined}
+          onClick={() => setActiveTab('money')}
+        >
+          <Wallet size={20} />
+          <span>Money</span>
+        </button>
+
+        <button
+          type="button"
+          className={`mobile-nav-btn ${activeTab === 'library' ? 'active' : ''}`}
+          aria-current={activeTab === 'library' ? 'page' : undefined}
+          onClick={() => setActiveTab('library')}
+        >
+          <BookOpen size={20} />
+          <span>Notes</span>
+        </button>
       </nav>
 
       {/* Toast Notifications */}
